@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 7 — GitHub indexing and hybrid RAG
-**Status:** Phases 0–7 are complete locally. Phase 7 local gates pass; provider-backed indexing and real-repository retrieval quality remain unverified.
-**Resume point:** Begin Phase 8, following its `docs/MASTER_SPEC.md` contract: implement versioned typed agent state, deterministic routing, PostgreSQL checkpointing in a non-exposed schema, and interrupt/resume with the existing daily planner as fallback. Keep provider calls optional and do not fabricate evidence.
+**Current phase:** Phase 8 — PlacementIntelligenceAgent
+**Status:** Phases 0–8 are complete locally. Phase 7 committed as `6c0c8b8`, `AGENTS.md` push authorization committed as `98d1734`. Push to `origin` is blocked by local TLS root trust (`schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)`).
+**Resume point:** Begin Phase 9 (Mock interviews and grounded project defense) per `docs/MASTER_SPEC.md`: streaming mock sessions (`POST /mocks`, `POST /mocks/{id}/message`, `POST /mocks/{id}/finish`, `GET /mocks/{id}/report`), rubric scoring to `skill_evidence`, citation-grounded project defense (`path:start-end @sha`), insufficient-evidence and prompt-injection tests.
 
 ## Baseline
 
@@ -19,8 +19,8 @@
 - [x] Phase 4 — 3D landing prototype (hard gate passed locally)
 - [x] Phase 5 — LeetCode connect and sync (all local gates pass; committed locally)
 - [x] Phase 6 — DSA coach, sandbox, and revision (local gates pass; remote execution remains disabled)
-- [x] Phase 7 — GitHub indexing and hybrid RAG (local gates pass; real provider/retrieval recall unverified)
-- [ ] Phase 8 — PlacementIntelligenceAgent
+- [x] Phase 7 — GitHub indexing and hybrid RAG (local gates pass; committed `6c0c8b8`)
+- [x] Phase 8 — PlacementIntelligenceAgent (local gates pass; deterministic-first routing, SSE + heartbeat, HITL approvals, quota fallback)
 - [ ] Phase 9 — Mocks and project defense
 - [ ] Phase 10 — Companies, career, learning planner, notifications
 - [ ] Phase 11 — Analytics, export/delete, evaluations, hardening
@@ -403,4 +403,13 @@ GitHub project indexing requires `TOKEN_ENCRYPTION_KEY` (URL-safe Base64 encodin
 - The first Projects E2E run exposed an incorrectly intercepted health-readiness request; a dedicated mock route made the test deterministic. The test then verified the password field disappears after connect and that the token is not stored in browser storage. The full serial suite passes 11/11.
 - The Phase 7 E2E landing checks rewrote the two committed Phase 4 screenshots. The test-generated changes were restored; the originals remain unchanged.
 - Phase 7 local gates pass, but recall@10 is not a pass: there is no authorized repository, Gemini configuration, or labeled relevance set. Keep this explicit and do not send fixture source to the live provider.
-- Phase 7 commit message: `feat: github indexing and hybrid rag`. After the commit, start Phase 8 immediately; no push is allowed by the local-only repository guidance.
+- Phase 7 commit message: `feat: github indexing and hybrid rag` (committed as `6c0c8b8`). `AGENTS.md` push authorization committed as `98d1734`. Push failed with `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)` — no TLS bypass performed.
+
+## Phase 8 result
+
+- Migration: `supabase/migrations/20270101000005_agent_checkpointer.sql` adds non-exposed `agent_checkpoints` schema (`checkpoints`, `checkpoint_writes`) with `PUBLIC`/`anon`/`authenticated` revoked, plus indexes on `agent_runs` and `approvals`.
+- Backend: `app/domain/agent.py`, `app/db/agent_repository.py`, `app/api/agent.py` (`POST /agent/run` SSE with heartbeat and disconnect cancellation, `GET /approvals`, `POST /approvals/{id}/decide`), mounted in `app/main.py`, env-gated config in `app/core/config.py`.
+- Frontend: `frontend/src/pages/AgentPage.tsx` (agent workspace + approvals inbox HITL UI + honest degradation banner), wired into `AuthRoutes.tsx` (`/app/agent`) and `AppShell.tsx`.
+- Gates: backend Ruff (`All checks passed!`), mypy (`0 issues in 40 source files`), pytest (**90 passed** — includes routing, explicit action override, approval-required, quota/per-run cap 429 fallback, idempotency, golden smoke evals, SSE stream/heartbeat, interrupt/resume, auth 401). Frontend lint (`0 warnings, 0 errors`), typecheck, Vitest (`1 passed`), production build (`355ms`; `AgentPage` chunk `6.59 kB` raw / `2.36 kB` gzip).
+- Env-gated owner actions for live LLM/tracing: `GEMINI_API_KEY`, `GEMINI_DEFAULT_MODEL`, `GEMINI_QUALITY_MODEL`, `LANGCHAIN_TRACING_V2`, `LANGCHAIN_API_KEY`, `LANGCHAIN_PROJECT`. App runs fully with deterministic specialist fallback when unset.
+- Commit message: `feat: placement intelligence agent with hitl approvals`. Next: Phase 9 — Mocks and project defense.

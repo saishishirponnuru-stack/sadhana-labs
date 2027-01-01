@@ -21,6 +21,15 @@ class Settings(BaseSettings):
     supabase_secret_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     gemini_embedding_model: str | None = None
+    gemini_default_model: str | None = None
+    gemini_quality_model: str | None = None
+    llm_daily_budget_default: int = 40
+    llm_daily_budget_quality: int = 10
+    llm_max_calls_per_run: int = 3
+    llm_timeout_seconds: float = 15.0
+    langchain_tracing_v2: bool = False
+    langchain_api_key: SecretStr | None = None
+    langchain_project: str = "sadhana-labs"
     token_encryption_key: SecretStr | None = None
     modal_token_id: SecretStr | None = None
     modal_token_secret: SecretStr | None = None

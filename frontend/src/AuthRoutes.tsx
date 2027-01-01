@@ -4,6 +4,11 @@ import { AuthProvider } from './auth/AuthProvider'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { AppShell } from './components/AppShell'
 
+const AgentPage = lazy(() =>
+  import('./pages/AgentPage').then((module) => ({
+    default: module.AgentPage,
+  })),
+)
 const AuthCallbackPage = lazy(() =>
   import('./pages/AuthCallbackPage').then((module) => ({
     default: module.AuthCallbackPage,
@@ -102,6 +107,7 @@ export default function AuthRoutes() {
               <Route element={<RevisionPage />} path="/app/revision" />
               <Route element={<LeetCodePage />} path="/app/leetcode" />
               <Route element={<ProjectsPage />} path="/app/projects" />
+              <Route element={<AgentPage />} path="/app/agent" />
               <Route element={<SettingsPage />} path="/app/settings" />
             </Route>
             <Route element={<Navigate replace to="/app" />} path="/app/*" />
