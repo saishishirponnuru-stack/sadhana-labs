@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: sadhana-labs-api
+    env: docker
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTH_MODE
+        value: jwt
+      - key: SANDBOX_PROVIDER
+        value: disabled
+      - key: LEETCODE_ENABLED
+        value: "false"
+      - key: SUPABASE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_DEFAULT_MODEL
+        sync: false
+      - key: GEMINI_QUALITY_MODEL
+        sync: false
+      - key: GEMINI_EMBEDDING_MODEL
+        sync: false

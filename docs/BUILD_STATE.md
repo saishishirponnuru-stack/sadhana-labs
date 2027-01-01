@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 8 — PlacementIntelligenceAgent
-**Status:** Phases 0–8 are complete locally. Phase 7 committed as `6c0c8b8`, `AGENTS.md` push authorization committed as `98d1734`. Push to `origin` is blocked by local TLS root trust (`schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)`).
-**Resume point:** Begin Phase 9 (Mock interviews and grounded project defense) per `docs/MASTER_SPEC.md`: streaming mock sessions (`POST /mocks`, `POST /mocks/{id}/message`, `POST /mocks/{id}/finish`, `GET /mocks/{id}/report`), rubric scoring to `skill_evidence`, citation-grounded project defense (`path:start-end @sha`), insufficient-evidence and prompt-injection tests.
+**Current phase:** Phase 12 — Complete (all phases 0–12 committed and pushed)
+**Status:** Phases 0–12 are complete locally and pushed to `origin/master`. See `docs/ACCEPTANCE.md` for honest `done`/`partial`/`blocked` status and owner actions.
+**Resume point:** None — awaiting owner actions for hosted Supabase, optional LLM/sandbox/LeetCode keys, and production deployment.
 
 ## Baseline
 
@@ -24,7 +24,7 @@
 - [x] Phase 9 — Mocks and project defense (backend rubric/citations/injection/insufficient-evidence gates pass)
 - [x] Phase 10 — Companies, career, learning planner, notifications (SSRF guard, JD quote extraction, gap mapping, 21:00 IST default reminders)
 - [x] Phase 11 — Analytics, export/delete, evaluations, hardening (basis labels, safe export, typed DELETE, 30-case golden eval suite, PWA manifest)
-- [ ] Phase 12 — Performance, deployment, and acceptance
+- [x] Phase 12 — Performance, deployment, and acceptance (Dockerfile, render.yaml, vercel.json, docs/ACCEPTANCE.md; live deployment not claimed)
 
 ## Phase 1 exact file plan
 
