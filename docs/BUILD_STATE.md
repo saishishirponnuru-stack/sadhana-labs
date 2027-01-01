@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 4 — 3D landing prototype (hard gate)
-**Status:** Phase 4 hard gate passed; phase commit pending. Phases 0–3 remain complete.
-**Resume point:** Commit the verified Phase 4 landing slice, record its hash, then begin Phase 5 LeetCode connect/sync. No dashboard build-out was started.
+**Current phase:** Phase 5 — LeetCode connect + sync
+**Status:** Phase 4 complete; Phase 5 implementation starting. Phases 0–4 are complete locally.
+**Resume point:** Implement Phase 5’s provider adapter and connect/sync/daily/confirm/import/disconnect flows, keeping fixture data explicitly labeled. Run all Phase 5 gates, then commit `feat: leetcode sync and daily challenge evidence`.
 
 ## Baseline
 
@@ -17,7 +17,7 @@
 - [x] Phase 2 — Database and evidence engine
 - [x] Phase 3 — Auth, onboarding, dashboard shell
 - [x] Phase 4 — 3D landing prototype (hard gate passed locally)
-- [ ] Phase 5 — LeetCode connect and sync
+- [ ] Phase 5 — LeetCode connect and sync (in progress)
 - [ ] Phase 6 — DSA coach, sandbox, and revision
 - [ ] Phase 7 — GitHub indexing and hybrid RAG
 - [ ] Phase 8 — PlacementIntelligenceAgent
@@ -224,7 +224,7 @@ Additions to the initial plan: `App.test.tsx` covers the new lazy landing behavi
 | 1 | Complete | Frontend lint/typecheck/test/build pass; backend Ruff/mypy/pytest pass; browser routes and API health verified | Production JS 259,984 B raw / 70,664 B Brotli; CSS 34,554 B raw / 6,137 B Brotli. Lab Lighthouse/FPS not measured | `ee849a61e6a61d6dfaa5b1d8a198aadf9de94557` | No remote configured; no external push |
 | 2 | Complete | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | `76e248d` | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
 | 3 | Complete locally | Backend lock/Ruff/mypy/pytest (31 passed); frontend lint/typecheck/unit (1 passed)/build; mocked Playwright onboarding (1 passed, including reload/resume, keyboard focus, and claim/evidence distinction); `supabase db reset` + 16 pgTAP checks; local PostgreSQL profile/target API integration | Landing JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli; largest auth route 43,715 B raw / 13,669 B Brotli. Lighthouse and field data not measured. | `df3b53a` | Supabase providers are not configured; no external auth claim |
-| 4 | Complete locally; hard gate passed | Frontend lint/typecheck/build, Vitest (1 passed), Playwright (8 passed, including desktop/mobile frame profiles, scroll long-task, keyboard, 360px, reduced-motion, coarse-pointer, and actual no-WebGL fallback); backend Ruff/mypy/pytest (31 passed) | Mobile Lighthouse median 100 / LCP 1,513 ms / CLS 0 / TBT 0 ms / FCP 759 ms; desktop score 99 / LCP 478 ms / CLS 0.004 / TBT 106 ms / FCP 209 ms. Desktop WebGL 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps RAF, p95 16.7 ms, no WebGL. Initial JS 108,502 B Brotli; CSS 44,321 B raw; largest raw chunk 467,345 B. Full details and screenshots recorded. | Pending `feat: practice loop 3d landing` commit | None for Phase 4; no physical-device or field metrics |
+| 4 | Complete locally; hard gate passed | Frontend lint/typecheck/build, Vitest (1 passed), Playwright (8 passed, including desktop/mobile frame profiles, scroll long-task, keyboard, 360px, reduced-motion, coarse-pointer, and actual no-WebGL fallback); backend Ruff/mypy/pytest (31 passed) | Mobile Lighthouse median 100 / LCP 1,513 ms / CLS 0 / TBT 0 ms / FCP 759 ms; desktop score 99 / LCP 478 ms / CLS 0.004 / TBT 106 ms / FCP 209 ms. Desktop WebGL 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps RAF, p95 16.7 ms, no WebGL. Initial JS 108,502 B Brotli; CSS 44,321 B raw; largest raw chunk 467,345 B. Full details and screenshots recorded. | `33ea5a6` (`feat: practice loop 3d landing`) | None for Phase 4; no physical-device or field metrics |
 
 ## Owner actions needed
 
@@ -254,3 +254,4 @@ To enable account-backed auth, configure a Supabase project, set frontend `VITE_
 - First Lighthouse inspection found the shared React runtime had been grouped with Drei, causing mobile to fetch Three despite the static fallback. A dedicated React vendor chunk fixed this; the final mobile trace contains no Three.js chunks (86,183 B total transfer).
 - The first Playwright pass reused a pre-existing production preview because the test config allows server reuse; the production build correctly omits the local DEMO button. Stopped the preview and reran the full suite against the configured Vite test server.
 - Phase 4 full local gate passed: frontend lint/typecheck/unit/build; Playwright 8/8; backend Ruff/mypy/pytest 31/31; Lighthouse, WebGL/mobile frame profiles, no-long-task scroll trace, and screenshots are recorded in `docs/PERFORMANCE.md`, `docs/performance/phase4-lighthouse-lab.json`, and `docs/screenshots/`.
+- Phase 4 implementation commit: `33ea5a6` (`feat: practice loop 3d landing`). It remains local; repository guidance prohibits publishing source to the configured remote. Phase 5 is the next active phase.
