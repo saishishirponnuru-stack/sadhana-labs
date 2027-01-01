@@ -1,0 +1,28 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# Local tooling and generated output
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+.coverage
+htmlcov/
+.langgraph_api/
