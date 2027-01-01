@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 5 — LeetCode connect + sync
-**Status:** Phase 5 implementation and gates complete locally; phase commit pending. Phases 0–5 are complete locally.
-**Resume point:** Commit Phase 5 as `feat: leetcode sync and daily challenge evidence`, record its hash, then begin Phase 6.
+**Current phase:** Phase 6 — DSA coach, sandbox, and revision
+**Status:** Phases 0–5 are complete and committed locally. Phase 6 is next; implementation has not started.
+**Resume point:** Read the Phase 6 section of `docs/MASTER_SPEC.md`, write its exact file plan here, then implement the DSA coach, sandbox, and revision slice.
 
 ## Baseline
 
@@ -17,7 +17,7 @@
 - [x] Phase 2 — Database and evidence engine
 - [x] Phase 3 — Auth, onboarding, dashboard shell
 - [x] Phase 4 — 3D landing prototype (hard gate passed locally)
-- [x] Phase 5 — LeetCode connect and sync (all local gates pass; commit pending)
+- [x] Phase 5 — LeetCode connect and sync (all local gates pass; committed locally)
 - [ ] Phase 6 — DSA coach, sandbox, and revision
 - [ ] Phase 7 — GitHub indexing and hybrid RAG
 - [ ] Phase 8 — PlacementIntelligenceAgent
@@ -262,7 +262,7 @@ The queued job record is persisted before returning HTTP 202; execution uses a F
 | 2 | Complete | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | `76e248d` | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
 | 3 | Complete locally | Backend lock/Ruff/mypy/pytest (31 passed); frontend lint/typecheck/unit (1 passed)/build; mocked Playwright onboarding (1 passed, including reload/resume, keyboard focus, and claim/evidence distinction); `supabase db reset` + 16 pgTAP checks; local PostgreSQL profile/target API integration | Landing JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli; largest auth route 43,715 B raw / 13,669 B Brotli. Lighthouse and field data not measured. | `df3b53a` | Supabase providers are not configured; no external auth claim |
 | 4 | Complete locally; hard gate passed | Frontend lint/typecheck/build, Vitest (1 passed), Playwright (8 passed, including desktop/mobile frame profiles, scroll long-task, keyboard, 360px, reduced-motion, coarse-pointer, and actual no-WebGL fallback); backend Ruff/mypy/pytest (31 passed) | Mobile Lighthouse median 100 / LCP 1,513 ms / CLS 0 / TBT 0 ms / FCP 759 ms; desktop score 99 / LCP 478 ms / CLS 0.004 / TBT 106 ms / FCP 209 ms. Desktop WebGL 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps RAF, p95 16.7 ms, no WebGL. Initial JS 108,502 B Brotli; CSS 44,321 B raw; largest raw chunk 467,345 B. Full details and screenshots recorded. | `33ea5a6` (`feat: practice loop 3d landing`) | None for Phase 4; no physical-device or field metrics |
-| 5 | Complete locally; commit pending | Backend Ruff/mypy, lock check, pytest (46 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (9 passed); local Supabase CLI 3.8.0 pgTAP (21 passed) | LeetCode route 10,839 B raw / 2,823 B Brotli; authenticated route shell 44,183 B / 13,803 B; CSS 44,986 B / 8,183 B. Route, shell, CSS, and per-chunk budgets pass. Phase 4 Lighthouse was not rerun because landing code did not change; provider is not live-verified. | Pending `feat: leetcode sync and daily challenge evidence` | Set `LEETCODE_ENABLED=true` only after reviewing the undocumented provider; external auth/provider setup remains unconfigured |
+| 5 | Complete locally | Backend Ruff/mypy, lock check, pytest (46 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (9 passed); local Supabase CLI 3.8.0 pgTAP (21 passed) | LeetCode route 10,839 B raw / 2,823 B Brotli; authenticated route shell 44,183 B / 13,803 B; CSS 44,986 B / 8,183 B. Route, shell, CSS, and per-chunk budgets pass. Phase 4 Lighthouse was not rerun because landing code did not change; provider is not live-verified. | `97b36df` (`feat: leetcode sync and daily challenge evidence`) | Set `LEETCODE_ENABLED=true` only after reviewing the undocumented provider; external auth/provider setup remains unconfigured |
 
 ## Owner actions needed
 
@@ -298,3 +298,4 @@ LeetCode sync remains off by default. To opt in, set backend `LEETCODE_ENABLED=t
 - Phase 5's initial LeetCode browser test used ambiguous text/label locators; selectors were narrowed to accessible role/name queries and the full 9-test E2E suite passes. An initial Ruff pass found three overlong test lines; they were formatted and the final Ruff check passes.
 - Phase 5 local gate: backend lock/Ruff/mypy/pytest (46 passed), frontend lint/typecheck/Vitest/build, full Playwright 9/9, and local pgTAP 21/21 pass. The direct `supabase` executable is not on PATH; `npx --yes supabase` 3.8.0 ran tests against the local Sadhana Labs stack at 127.0.0.1:54322. No remote database or public LeetCode request was used.
 - The browser suite rewrites the committed Phase 4 desktop screenshot as a test artifact; that file was restored byte-for-byte from the committed Phase 4 version and is not part of Phase 5.
+- Phase 5 implementation commit: `97b36dfb1cdacd0672052a7cd40722279336dbc9` (`feat: leetcode sync and daily challenge evidence`). It remains local; repository guidance prohibits publishing source. Phase 6 is the next active phase.
