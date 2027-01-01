@@ -78,7 +78,7 @@ The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the loca
 
 ## Phase status
 
-**Current phase: Phase 2 — database and evidence engine (verified; commit pending).** Backend lint, typecheck, unit tests, local migration reset, RLS tests, and fixture-auth API checks pass. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
+**Phase 2 is complete and committed** as `76e248d` after backend lint, typecheck, unit tests, local migration reset, RLS tests, and fixture-auth API checks passed. Phase 3 is next. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
 
 **Not built yet:** full dashboard, onboarding UI, landing 3D experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The local seed contains no claimed skills, evidence events, target companies, deadlines, or scores. No screenshots, testimonials, or deployment claims are included.
 

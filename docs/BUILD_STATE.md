@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 2 — database and evidence engine
-**Status:** Verified; Phase 2 commit pending
-**Resume point:** Commit the verified Phase 2 changes as `feat: evidence engine, proficiency model and daily planner`, then begin Phase 3.
+**Current phase:** Phase 3 — auth, onboarding, dashboard shell
+**Status:** Not started
+**Resume point:** Write the Phase 3 exact file plan, then implement the auth/onboarding slice without building out dashboard views before the Phase 4 gate.
 
 ## Baseline
 
@@ -14,7 +14,7 @@
 ## Phase checklist
 
 - [x] Phase 1 — Protocol and monorepo foundation
-- [ ] Phase 2 — Database and evidence engine (verified; commit pending)
+- [x] Phase 2 — Database and evidence engine
 - [ ] Phase 3 — Auth, onboarding, dashboard
 - [ ] Phase 4 — 3D landing prototype (hard gate)
 - [ ] Phase 5 — LeetCode connect and sync
@@ -142,7 +142,7 @@ If pgTAP or query-plan tooling requires an additional exact file, add its path a
 |---|---|---|---|---|---|
 | 0 | Complete before this build request | Repository checks passed | Not applicable | `3a998b8529f3777140abdb56b7d53724f8de9168` | None |
 | 1 | Complete | Frontend lint/typecheck/test/build pass; backend Ruff/mypy/pytest pass; browser routes and API health verified | Production JS 259,984 B raw / 70,664 B Brotli; CSS 34,554 B raw / 6,137 B Brotli. Lab Lighthouse/FPS not measured | `ee849a61e6a61d6dfaa5b1d8a198aadf9de94557` | No remote configured; no external push |
-| 2 | Verified; commit pending | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | Pending | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
+| 2 | Complete | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | `76e248d` | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
 
 ## Owner actions needed
 
@@ -158,4 +158,5 @@ No owner action is currently required for the local Phase 2 schema/test work. Ex
 - Backend lock check, Ruff, mypy, and all 28 unit/API tests pass. Local API checks verified taxonomy access, claim/evidence separation, plan persistence, and completion requires a linked completed activity.
 - `EXPLAIN (ANALYZE, BUFFERS)` confirmed intended indexes on local empty-data query paths. Results are recorded in `docs/PERFORMANCE.md` and are not representative throughput claims.
 - Final `supabase db reset` and `supabase test db` pass; the clean DEMO seed contains taxonomy and a labeled identity only, with no claims or evidence events.
-- Next: make the Phase 2 commit, then begin Phase 3. Provider and hosting accounts remain unconfigured; they are not required for Phase 3 fixture-auth work.
+- Phase 2 implementation commit: `76e248d` (`feat: evidence engine, proficiency model and daily planner`). The follow-up documentation commit records the hash and hands off to Phase 3.
+- Next: write the Phase 3 exact file plan. Provider and hosting accounts remain unconfigured; they are not required for local fixture-auth work.
