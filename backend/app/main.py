@@ -17,6 +17,7 @@ from starlette.responses import Response
 
 from app.api.health import router as health_router
 from app.api.plans import router as plans_router
+from app.api.profile import router as profile_router
 from app.api.skills import router as skills_router
 from app.core.config import assert_auth_configuration, get_settings
 from app.core.errors import (
@@ -92,5 +93,6 @@ async def request_context(
 
 
 app.include_router(health_router)
+app.include_router(profile_router)
 app.include_router(skills_router)
 app.include_router(plans_router)

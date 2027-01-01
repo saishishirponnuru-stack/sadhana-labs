@@ -187,8 +187,8 @@ All user-owned records are tenant scoped with RLS and API-level JWT-subject scop
 The API target is versioned under `/api/v1` and authenticated through verified Supabase Auth JWTs, except public health endpoints. Schemas are Pydantic contracts; pagination is keyset-based (default 20, max 100), and evidence-writing requests use idempotency keys. Phase 2 currently implements the skills catalog, claimed-vs-demonstrated read model, claimed-skill updates, evidence history, deterministic daily-plan read/regenerate/item state, and JWT/fixture identity dependencies. There is intentionally no general-purpose evidence write endpoint. The remaining resource groups are:
 
 - Health: `GET /health`, `GET /health/ready`.
-- Implemented Phase 2 routes: `GET /api/v1/skills`, `GET /api/v1/me/skills`, `PUT /api/v1/me/skills/claimed`, `GET /api/v1/me/skills/{id}/evidence`, `GET /api/v1/me/plan/today`, `POST /api/v1/me/plan/regenerate`, and `PATCH /api/v1/me/plan/items/{id}`.
-- Profile and goals: `GET/PATCH /me`, onboarding step, and target CRUD.
+- Implemented routes: `GET /api/v1/skills`, `GET /api/v1/me/skills`, `PUT /api/v1/me/skills/claimed`, `GET /api/v1/me/skills/{id}/evidence`, `GET /api/v1/me/plan/today`, `POST /api/v1/me/plan/regenerate`, and `PATCH /api/v1/me/plan/items/{id}`.
+- Implemented profile and goals: `GET/PATCH /api/v1/me`, `POST /api/v1/me/onboarding/step`, and `GET/POST/PATCH/DELETE /api/v1/me/targets`.
 - Skills and evidence: skill catalog, claimed skill update, derived skill view, and evidence history; no general-purpose evidence insertion endpoint.
 - Planning: today plan, deterministic regenerate, and item completion/skip tied to activity completion rules.
 - LeetCode: optional connect, sync, daily challenge, explicit confirmation/import, status, and disconnect.
@@ -204,6 +204,7 @@ Responses use `{code,message,details}` errors, are typed, ownership-checked, rat
 - Use Supabase Auth for identity; authorize every object access by user/tenant, not just authentication.
 - Verify JWT signature and `iss`, `aud`, `exp`, and `sub`; use the server secret key only on the backend. The frontend receives only a Supabase publishable key.
 - Local fixture auth uses a visibly labelled `DEMO` identity and is rejected at production startup.
+- The frontend exposes local DEMO sign-in only outside production builds; its bearer token is accepted only when the backend is explicitly in non-production fixture mode. Local DEMO uses the seeded identity and is not an authenticated provider account.
 - Keep provider credentials server-side. Never expose them through frontend variables, prompts, or source control.
 - Apply least privilege, secret rotation, TLS in transit, encryption at rest through managed services, and secure headers.
 - Validate and constrain inputs; protect against prompt injection in repository documents by treating retrieved text as untrusted data, never as agent instructions.

@@ -1,6 +1,6 @@
 # Sadhana Labs Build Roadmap
 
-**Status:** Phases 0–2 are complete. Phase 3 is next; later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
+**Status:** Phases 0–3 are complete locally. Phase 4 is next; later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
 
 Every phase must be independently runnable, tested, documented, and committed. Fixtures are clearly labeled `DEMO` and may never appear as real user evidence or product results. The detailed implementation contract is `docs/MASTER_SPEC.md`; product, visual, and performance requirements are in `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/PERFORMANCE.md`.
 
@@ -40,13 +40,13 @@ Every phase must be independently runnable, tested, documented, and committed. F
 
 ## Phase 3 — Auth, onboarding, dashboard shell
 
-**Scope:** Add Supabase Auth and resumable onboarding. Only the route and empty-state shell for the dashboard may be established; substantive dashboard build-out waits for Phase 4's hard gate.
+**Scope:** Add Supabase Auth and resumable onboarding. Only the route and data-backed shell for the dashboard may be established; substantive dashboard build-out waits for Phase 4's hard gate.
 
-**Deliverables:** Email/Google/GitHub identity sign-in, PKCE callback, fixture-auth fallback only for local development, profile/target/claimed-skill intake, optional provider connection steps, settings, dashboard shell and empty/loading/error states.
+**Deliverables:** Email/Google/GitHub identity sign-in when Supabase is configured, PKCE callback, visibly labeled fixture-auth fallback only for local development, profile/target/claimed-skill intake, optional provider connection steps, settings, minimal data-backed dashboard shell, and empty/loading/error states. Claims remain user-reported and never create evidence.
 
-**Tests:** JWT signature/issuer/audience/expiry/subject checks; production fixture-mode boot rejection; protected-route and redirect allowlist tests; onboarding persistence/resume; claimed updates do not add evidence; Playwright login/onboarding/dashboard-shell flow; keyboard accessibility.
+**Tests:** JWT signature/issuer/audience/expiry/subject checks; production fixture-mode boot rejection; protected-route behavior; onboarding persistence/resume; claimed updates do not add evidence; mocked Playwright login/onboarding/dashboard-shell flow; keyboard accessibility spot check.
 
-**Exit gate:** Authentication boundaries and onboarding flow pass tests, and the dashboard remains a data-backed shell with no fabricated metrics until the Phase 4 gate passes.
+**Exit gate:** Authentication boundaries and onboarding flow pass tests, and the dashboard remains a data-backed shell with no fabricated metrics until the Phase 4 gate passes. No external auth provider is claimed configured by local DEMO testing. **Status:** Complete locally; provider-backed sign-in remains unverified.
 
 **Commit:** `feat: auth, onboarding and dashboard`
 

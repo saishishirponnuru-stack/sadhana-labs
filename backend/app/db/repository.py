@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -13,6 +14,184 @@ from app.domain.planner import DailyPlan, PlannedItem
 class EvidenceRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
+
+    async def get_profile(self, user_id: UUID) -> dict[str, Any] | None:
+        await self.session.execute(
+            text(
+                """
+                INSERT INTO public.profiles (user_id)
+                VALUES (:user_id)
+                ON CONFLICT (user_id) DO NOTHING
+                """
+            ),
+            {"user_id": user_id},
+        )
+        result = await self.session.execute(
+            text(
+                """
+                SELECT
+                    user_id,
+                    display_name,
+                    timezone,
+                    target_graduation_year,
+                    onboarding_step,
+                    settings,
+                    created_at,
+                    updated_at
+                FROM public.profiles
+                WHERE user_id = :user_id
+                """
+            ),
+            {"user_id": user_id},
+        )
+        row = result.mappings().one_or_none()
+        return dict(row) if row is not None else None
+
+    async def update_profile(
+        self,
+        user_id: UUID,
+        updates: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        allowed_columns = {
+            "display_name": "display_name",
+            "timezone": "timezone",
+            "target_graduation_year": "target_graduation_year",
+        }
+        assignments: list[str] = []
+        parameters: dict[str, Any] = {"user_id": user_id}
+        for field, column in allowed_columns.items():
+            if field in updates:
+                assignments.append(f"{column} = :{field}")
+                parameters[field] = updates[field]
+        if "settings" in updates:
+            assignments.append("settings = settings || CAST(:settings AS jsonb)")
+            parameters["settings"] = json.dumps(updates["settings"])
+        if assignments:
+            assignments.append("updated_at = now()")
+            await self.session.execute(
+                text(
+                    f"""
+                    UPDATE public.profiles
+                       SET {", ".join(assignments)}
+                     WHERE user_id = :user_id
+                    """
+                ),
+                parameters,
+            )
+        return await self.get_profile(user_id)
+
+    async def update_onboarding_step(
+        self,
+        user_id: UUID,
+        step: str,
+    ) -> dict[str, Any] | None:
+        await self.session.execute(
+            text(
+                """
+                INSERT INTO public.profiles (user_id)
+                VALUES (:user_id)
+                ON CONFLICT (user_id) DO NOTHING
+                """
+            ),
+            {"user_id": user_id},
+        )
+        await self.session.execute(
+            text(
+                """
+                UPDATE public.profiles
+                   SET onboarding_step = :step, updated_at = now()
+                 WHERE user_id = :user_id
+                """
+            ),
+            {"user_id": user_id, "step": step},
+        )
+        return await self.get_profile(user_id)
+
+    async def list_targets(self, user_id: UUID) -> list[dict[str, Any]]:
+        result = await self.session.execute(
+            text(
+                """
+                SELECT id, title, company, deadline, priority, status, created_at, updated_at
+                FROM public.target_roles
+                WHERE user_id = :user_id
+                ORDER BY deadline NULLS LAST, priority DESC, created_at
+                """
+            ),
+            {"user_id": user_id},
+        )
+        return [dict(row) for row in result.mappings().all()]
+
+    async def create_target(
+        self,
+        user_id: UUID,
+        target: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        result = await self.session.execute(
+            text(
+                """
+                INSERT INTO public.target_roles (user_id, title, company, deadline, priority)
+                VALUES (:user_id, :title, :company, :deadline, :priority)
+                RETURNING id, title, company, deadline, priority, status, created_at, updated_at
+                """
+            ),
+            {"user_id": user_id, **target},
+        )
+        row = result.mappings().one_or_none()
+        return dict(row) if row is not None else None
+
+    async def update_target(
+        self,
+        user_id: UUID,
+        target_id: UUID,
+        updates: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        allowed_columns = {"title", "company", "deadline", "priority", "status"}
+        assignments = [
+            f"{column} = :{column}"
+            for column in allowed_columns
+            if column in updates
+        ]
+        if assignments:
+            assignments.append("updated_at = now()")
+            result = await self.session.execute(
+                text(
+                    f"""
+                    UPDATE public.target_roles
+                       SET {", ".join(assignments)}
+                     WHERE user_id = :user_id AND id = :target_id
+                    RETURNING id, title, company, deadline, priority, status, created_at, updated_at
+                    """
+                ),
+                {"user_id": user_id, "target_id": target_id, **updates},
+            )
+            row = result.mappings().one_or_none()
+            return dict(row) if row is not None else None
+
+        result = await self.session.execute(
+            text(
+                """
+                SELECT id, title, company, deadline, priority, status, created_at, updated_at
+                FROM public.target_roles
+                WHERE user_id = :user_id AND id = :target_id
+                """
+            ),
+            {"user_id": user_id, "target_id": target_id},
+        )
+        row = result.mappings().one_or_none()
+        return dict(row) if row is not None else None
+
+    async def delete_target(self, user_id: UUID, target_id: UUID) -> bool:
+        result = await self.session.execute(
+            text(
+                """
+                DELETE FROM public.target_roles
+                WHERE user_id = :user_id AND id = :target_id
+                RETURNING id
+                """
+            ),
+            {"user_id": user_id, "target_id": target_id},
+        )
+        return result.scalar_one_or_none() is not None
 
     async def list_skills(self) -> list[dict[str, Any]]:
         result = await self.session.execute(

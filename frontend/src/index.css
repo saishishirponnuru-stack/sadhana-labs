@@ -84,8 +84,92 @@ body {
   color: var(--foreground);
 }
 
+button,
+input,
+select {
+  font: inherit;
+}
+
 a {
   text-decoration: none;
+}
+
+.primary-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--primary);
+  background: var(--primary);
+  padding: 0.65rem 1rem;
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.primary-button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.secondary-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(243 239 223 / 35%);
+  padding: 0.65rem 1rem;
+  color: var(--foreground);
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.page-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+.page-intro {
+  margin-top: 0.9rem;
+  max-width: 46rem;
+  line-height: 1.65;
+  color: rgb(243 239 223 / 65%);
+}
+
+.form-label {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.form-input {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid rgb(243 239 223 / 25%);
+  background: var(--background);
+  padding: 0.6rem 0.75rem;
+  color: var(--foreground);
 }
 
 ::selection {

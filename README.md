@@ -41,7 +41,8 @@ These are selected technologies, not claims of connected accounts or deployed se
 ├── evals/                   # Reserved for later evaluation phases
 ├── frontend/
 │   ├── public/
-│   └── src/                 # Vite React app foundation and UI primitives
+│   ├── e2e/                 # Mocked Playwright auth/onboarding flow
+│   └── src/                 # Auth, onboarding, profile, and minimal app shell
 └── supabase/
     ├── migrations/          # Database schema and row-level security
     ├── tests/               # pgTAP database checks
@@ -74,12 +75,12 @@ npm exec --yes --package=supabase -- supabase start
 npm exec --yes --package=supabase -- supabase db reset
 ```
 
-The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the local config uses 17 while PostgreSQL 16 remains the planned hosted target. Set `DATABASE_URL` in the local backend environment to the printed local PostgreSQL connection string. The API exposes health routes, skills and claims, evidence history, and deterministic daily-plan endpoints. Provider-backed workflows remain disabled until configured. The frontend remains a foundation placeholder and does not display fixture user metrics.
+The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the local config uses 17 while PostgreSQL 16 remains the planned hosted target. Set `DATABASE_URL` in the local backend environment to the printed local PostgreSQL connection string. The API exposes health, profile/target, skills/claims, evidence history, and deterministic daily-plan endpoints. Provider-backed workflows remain disabled until configured. For local sign-in, choose the explicitly labeled DEMO option; the backend fixture identity only works in non-production `AUTH_MODE=fixture` and the local seed contains no claimed skills, evidence events, targets, deadlines, or scores. Supabase email/Google/GitHub auth requires a configured local or hosted Supabase project.
 
 ## Phase status
 
-**Phase 2 is complete and committed** as `76e248d` after backend lint, typecheck, unit tests, local migration reset, RLS tests, and fixture-auth API checks passed. Phase 3 is next. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
+**Phase 3 is complete locally.** It adds profile and target APIs, optional self-reported claims, local DEMO/provider auth routing, resumable onboarding, and a minimal data-backed shell. External Supabase providers are not configured. The full dashboard and cinematic 3D landing experience remain unbuilt pending the Phase 4 performance/accessibility gate. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
 
-**Not built yet:** full dashboard, onboarding UI, landing 3D experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The local seed contains no claimed skills, evidence events, target companies, deadlines, or scores. No screenshots, testimonials, or deployment claims are included.
+**Not built yet:** full dashboard, landing 3D experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The app does not invent activity, skills, streaks, approvals, targets, deadlines, or placement outcomes. No screenshots, testimonials, or deployment claims are included.
 
 See the [v1.0 product spec](docs/SPEC.md), [visual identity](docs/DESIGN.md), and [phase roadmap](docs/ROADMAP.md). Planned, simulated, fixture, and unverified behavior must remain clearly labeled as such.

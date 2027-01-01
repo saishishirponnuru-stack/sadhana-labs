@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 3 — auth, onboarding, dashboard shell
-**Status:** Not started
-**Resume point:** Write the Phase 3 exact file plan, then implement the auth/onboarding slice without building out dashboard views before the Phase 4 gate.
+**Current phase:** Phase 4 — 3D landing prototype (hard gate)
+**Status:** Phase 3 complete locally; Phase 4 not started
+**Resume point:** Build the Practice Loop landing prototype and pass its performance/accessibility gate before any full dashboard build-out. Supabase provider-backed auth remains unconfigured and unverified.
 
 ## Baseline
 
@@ -15,7 +15,7 @@
 
 - [x] Phase 1 — Protocol and monorepo foundation
 - [x] Phase 2 — Database and evidence engine
-- [ ] Phase 3 — Auth, onboarding, dashboard
+- [x] Phase 3 — Auth, onboarding, dashboard shell
 - [ ] Phase 4 — 3D landing prototype (hard gate)
 - [ ] Phase 5 — LeetCode connect and sync
 - [ ] Phase 6 — DSA coach, sandbox, and revision
@@ -45,6 +45,7 @@ Create or update only these files for the foundation slice:
 - `frontend/.oxlintrc.json`
 - `frontend/package.json`
 - `frontend/package-lock.json`
+- `frontend/.gitignore` (exclude generated Playwright results and reports)
 - `frontend/index.html`
 - `frontend/vite.config.ts`
 - `frontend/tsconfig.json`
@@ -52,6 +53,7 @@ Create or update only these files for the foundation slice:
 - `frontend/tsconfig.node.json`
 - `frontend/src/main.tsx`
 - `frontend/src/App.tsx`
+- `frontend/src/AuthRoutes.tsx` (split authenticated route entry from landing for the app-shell budget)
 - `frontend/src/index.css`
 - `frontend/src/App.test.tsx`
 - `frontend/src/test-setup.ts`
@@ -120,14 +122,61 @@ Create or update only these files for the evidence-engine slice:
 
 If pgTAP or query-plan tooling requires an additional exact file, add its path and reason here before creating it.
 
+## Phase 3 exact file plan
+
+Create or update only these files for the authentication/onboarding slice:
+
+- `AGENTS.md`
+- `README.md`
+- `.env.example`
+- `docs/SPEC.md`
+- `docs/ROADMAP.md`
+- `docs/BUILD_STATE.md`
+- `backend/app/api/profile.py`
+- `backend/app/db/repository.py`
+- `backend/app/main.py`
+- `backend/pyproject.toml` (add IANA timezone data for Windows/runtime validation)
+- `backend/uv.lock`
+- `backend/tests/test_api_profile.py`
+- `supabase/migrations/20270101000001_profile_onboarding.sql`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `frontend/src/App.tsx`
+- `frontend/src/AuthRoutes.tsx` (split authenticated routes from the public landing bundle)
+- `frontend/src/App.test.tsx`
+- `frontend/vite.config.ts` (exclude Playwright specs from Vitest and configure bundle splitting)
+- `frontend/src/auth/AuthProvider.tsx`
+- `frontend/src/auth/AuthContext.ts`
+- `frontend/src/auth/useAuth.ts`
+- `frontend/src/auth/ProtectedRoute.tsx`
+- `frontend/src/components/AppShell.tsx`
+- `frontend/src/components/EmptyState.tsx`
+- `frontend/src/lib/api.ts`
+- `frontend/src/lib/supabase.ts`
+- `frontend/src/pages/AuthCallbackPage.tsx`
+- `frontend/src/pages/DashboardPage.tsx`
+- `frontend/src/pages/LoginPage.tsx`
+- `frontend/src/pages/OnboardingPage.tsx`
+- `frontend/src/pages/SettingsPage.tsx`
+- `frontend/playwright.config.ts`
+- `frontend/e2e/auth-onboarding.spec.ts`
+- `frontend/src/test-setup.ts`
+- `.github/workflows/ci.yml`
+
+The Supabase client and Playwright runner were added as planned dependencies. The Phase 3 frontend adds explicit route-level code splitting; generated Playwright reports are ignored. Phase 3 stayed limited to auth, onboarding, profile/targets, and a data-backed shell; no substantive dashboard visualization or additional product feature work was added.
+
 ## Decisions log
 
 - The supplied master specification supersedes the earlier Phase-0-only implementation scope. Preserve the existing Phase 0 commit; do not amend it.
 - Phase 1 was committed as `ee849a61e6a61d6dfaa5b1d8a198aadf9de94557`. The worktree was clean before Phase 2 began; keep all changes local.
+- Phase 2 was committed as `76e248d` (`feat: evidence engine, proficiency model and daily planner`); a documentation-only follow-up recorded verification and the Phase 3 handoff.
 - Keep all work local. Never place secrets in source or commit them. External account-backed capabilities remain disabled or clearly labeled fixtures until configured.
 - The Docker CLI was installed but its daemon was initially stopped; Docker Desktop was launched locally and engine version 29.5.3 is now responsive. Supabase CLI 3.8.0 is available through npm exec without adding a repo dependency.
 - The master prompt's Phase 3 dashboard-shell wording and Phase 4 “before any dashboard build-out” gate are reconciled as: Phase 3 may establish route/state placeholders only; substantive dashboard UI waits until Phase 4's landing performance/accessibility gate passes.
 - The default environment reports Node 24.16.0 and Python 3.14.6. Node 22.24.0 was fetched through npm exec and used for a successful production build; `uv` uses the installed Python 3.12.0 for the project.
+- Supabase provider auth is implemented behind public frontend values, but no external Supabase account/provider is configured. Local DEMO uses `Bearer demo` only with the non-production fixture API mode; production Vite builds remove the DEMO sign-in entry point.
+- `tzdata` is a backend runtime dependency because Windows does not provide an IANA zone database by default; API timezone validation now works consistently across Windows and Linux.
+- Lazy-loading authenticated routes keeps the public landing entry under the app-shell JavaScript budget. React Router and provider-dependent screens are deferred until navigation; the production DEMO sign-in control is absent.
 - Backend Phase 2 dependencies are locked: SQLAlchemy async, asyncpg, FSRS, and PyJWT crypto.
 - Supabase CLI 3.8.0 rejects PostgreSQL 16 as a local `db.major_version`; local config uses PostgreSQL 17 because that is accepted by the available CLI. The v1 target remains PostgreSQL 16 as specified; this local validation-version difference is not a verified hosted compatibility claim.
 - No external account has been connected and no deployment has been verified.
@@ -143,10 +192,11 @@ If pgTAP or query-plan tooling requires an additional exact file, add its path a
 | 0 | Complete before this build request | Repository checks passed | Not applicable | `3a998b8529f3777140abdb56b7d53724f8de9168` | None |
 | 1 | Complete | Frontend lint/typecheck/test/build pass; backend Ruff/mypy/pytest pass; browser routes and API health verified | Production JS 259,984 B raw / 70,664 B Brotli; CSS 34,554 B raw / 6,137 B Brotli. Lab Lighthouse/FPS not measured | `ee849a61e6a61d6dfaa5b1d8a198aadf9de94557` | No remote configured; no external push |
 | 2 | Complete | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | `76e248d` | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
+| 3 | Complete locally | Backend lock/Ruff/mypy/pytest (31 passed); frontend lint/typecheck/unit (1 passed)/build; mocked Playwright onboarding (1 passed, including reload/resume, keyboard focus, and claim/evidence distinction); `supabase db reset` + 16 pgTAP checks; local PostgreSQL profile/target API integration | Landing JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli; largest auth route 43,715 B raw / 13,669 B Brotli. Lighthouse and field data not measured. | Pending commit | Supabase providers are not configured; no external auth claim |
 
 ## Owner actions needed
 
-No owner action is currently required for the local Phase 2 schema/test work. External providers remain unconfigured. Before enabling a provider-backed feature, list its exact missing environment variable(s), setup step, and affected feature here; never commit secret values.
+To enable account-backed auth, configure a Supabase project, set frontend `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, set backend `SUPABASE_URL` and `AUTH_MODE=jwt`, and enable Email, Google, and GitHub providers plus the `/auth/callback` redirect. Until then, the non-production local `DEMO` path is the only verified auth flow. No external account or deployment is configured.
 
 ## Known failures and exact next step
 
@@ -159,4 +209,11 @@ No owner action is currently required for the local Phase 2 schema/test work. Ex
 - `EXPLAIN (ANALYZE, BUFFERS)` confirmed intended indexes on local empty-data query paths. Results are recorded in `docs/PERFORMANCE.md` and are not representative throughput claims.
 - Final `supabase db reset` and `supabase test db` pass; the clean DEMO seed contains taxonomy and a labeled identity only, with no claims or evidence events.
 - Phase 2 implementation commit: `76e248d` (`feat: evidence engine, proficiency model and daily planner`). The follow-up documentation commit records the hash and hands off to Phase 3.
-- Next: write the Phase 3 exact file plan. Provider and hosting accounts remain unconfigured; they are not required for local fixture-auth work.
+- Phase 3 initial mypy found SQLAlchemy's generic result does not expose `rowcount`; target deletion now uses `DELETE ... RETURNING id`.
+- Windows initially lacked system IANA timezone data; the locked `tzdata` dependency resolves `ZoneInfo` validation for profiles and targets.
+- The frontend test runner initially treated Playwright specs as Vitest tests; Vite test discovery now excludes `e2e/`.
+- The first landing bundle exceeded the 250 KB app-shell raw budget. Authenticated routing is lazy-loaded separately; the final public entry is 223,021 B raw, with the largest lazy authenticated route at 43,715 B.
+- `npm ci` passed with zero reported vulnerabilities. The default Node 24.16.0 emitted the expected engine warning because the project targets Node 22; final verification also uses the fetched Node 22.24.0 runtime.
+- The E2E browser flow uses mocked API responses only. It tests protected-route redirection, keyboard focus, persisted onboarding step after reload, and that a self-reported claim remains “Not yet assessed” without evidence.
+- The local profile/target API integration passed against PostgreSQL; a final database reset restored the clean DEMO fixture afterward. No external Supabase provider was exercised.
+- Phase 3 commit: pending. Next: Phase 4 Practice Loop prototype; keep the full dashboard gated on measured landing performance and accessibility.
