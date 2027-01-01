@@ -21,7 +21,7 @@
 - [x] Phase 6 — DSA coach, sandbox, and revision (local gates pass; remote execution remains disabled)
 - [x] Phase 7 — GitHub indexing and hybrid RAG (local gates pass; committed `6c0c8b8`)
 - [x] Phase 8 — PlacementIntelligenceAgent (local gates pass; deterministic-first routing, SSE + heartbeat, HITL approvals, quota fallback)
-- [ ] Phase 9 — Mocks and project defense
+- [x] Phase 9 — Mocks and project defense (backend rubric/citations/injection/insufficient-evidence gates pass)
 - [ ] Phase 10 — Companies, career, learning planner, notifications
 - [ ] Phase 11 — Analytics, export/delete, evaluations, hardening
 - [ ] Phase 12 — Performance, deployment, and acceptance
