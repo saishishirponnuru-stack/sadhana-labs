@@ -1,20 +1,29 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('foundation routes', () => {
-  it('introduces evidence-based practice without implying results', () => {
+  afterEach(() => {
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('introduces evidence-based practice and keeps the static equivalent interactive', async () => {
+    window.history.replaceState({}, '', '/?static')
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { name: /practice that\s*proves itself/i }),
+      await screen.findByRole('heading', { name: /practice that\s*proves itself/i }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: /sign in or try local demo/i }),
+      screen.getByRole('link', { name: 'Sign in' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByAltText(/hollow claimed-skill nodes and solid evidence nodes/i),
+      screen.getByAltText(/hollow cream claimed-skill nodes and solid green evidence nodes/i),
     ).toBeInTheDocument()
-    expect(screen.getByText(/no placement outcomes/i)).toBeInTheDocument()
+    expect(screen.getByText(/not a placement guarantee/i)).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /interactive practice loop/i })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /claimed · self-reported/i }))
+    expect(screen.getByRole('status')).toHaveTextContent(/self-reported skill claim/i)
   })
 })

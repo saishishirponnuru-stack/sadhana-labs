@@ -1,6 +1,6 @@
 # Sadhana Labs Build Roadmap
 
-**Status:** Phases 0–3 are complete locally. Phase 4 is next; later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
+**Status:** Phases 0–4 are complete locally; Phase 5 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
 
 Every phase must be independently runnable, tested, documented, and committed. Fixtures are clearly labeled `DEMO` and may never appear as real user evidence or product results. The detailed implementation contract is `docs/MASTER_SPEC.md`; product, visual, and performance requirements are in `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/PERFORMANCE.md`.
 
@@ -61,6 +61,8 @@ Every phase must be independently runnable, tested, documented, and committed. F
 **Exit gate:** All landing performance/accessibility budgets in `docs/PERFORMANCE.md` pass and results are recorded. Simplify or remove effects on failure. Only after passing may full dashboard UI be built.
 
 **Commit:** `feat: practice loop 3d landing`
+
+**Status:** Complete locally. Desktop 3D and static mobile/reduced-motion/coarse-pointer/no-WebGL states are covered by Playwright. See `docs/PERFORMANCE.md` and the local screenshots for measured evidence.
 
 ## Phase 5 — LeetCode connect and sync
 

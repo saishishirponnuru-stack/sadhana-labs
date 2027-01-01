@@ -1,14 +1,14 @@
 # Build State
 
 **Current phase:** Phase 4 — 3D landing prototype (hard gate)
-**Status:** Phase 3 complete locally; Phase 4 not started
-**Resume point:** Build the Practice Loop landing prototype and pass its performance/accessibility gate before any full dashboard build-out. Supabase provider-backed auth remains unconfigured and unverified.
+**Status:** Phase 4 hard gate passed; phase commit pending. Phases 0–3 remain complete.
+**Resume point:** Commit the verified Phase 4 landing slice, record its hash, then begin Phase 5 LeetCode connect/sync. No dashboard build-out was started.
 
 ## Baseline
 
 - Starting commit: `3a998b8529f3777140abdb56b7d53724f8de9168` (`docs: lock Sadhana Labs v1 spec and roadmap`)
 - Starting worktree: clean.
-- Existing remote: none.
+- `origin` is configured as `https://github.com/saishishirponnuru-stack/sadhana-labs.git`; fetch succeeded and `git ls-remote --heads origin` returned no branch refs (empty remote).
 - Phase 0 documents and placeholder structure exist; no application code existed at start.
 
 ## Phase checklist
@@ -16,7 +16,7 @@
 - [x] Phase 1 — Protocol and monorepo foundation
 - [x] Phase 2 — Database and evidence engine
 - [x] Phase 3 — Auth, onboarding, dashboard shell
-- [ ] Phase 4 — 3D landing prototype (hard gate)
+- [x] Phase 4 — 3D landing prototype (hard gate passed locally)
 - [ ] Phase 5 — LeetCode connect and sync
 - [ ] Phase 6 — DSA coach, sandbox, and revision
 - [ ] Phase 7 — GitHub indexing and hybrid RAG
@@ -165,6 +165,36 @@ Create or update only these files for the authentication/onboarding slice:
 
 The Supabase client and Playwright runner were added as planned dependencies. The Phase 3 frontend adds explicit route-level code splitting; generated Playwright reports are ignored. Phase 3 stayed limited to auth, onboarding, profile/targets, and a data-backed shell; no substantive dashboard visualization or additional product feature work was added.
 
+## Phase 4 exact file plan
+
+Create or update only these files for the Practice Loop prototype and hard gate:
+
+- `AGENTS.md`
+- `README.md`
+- `docs/ROADMAP.md`
+- `docs/BUILD_STATE.md`
+- `docs/PERFORMANCE.md`
+- `docs/performance/phase4-lighthouse-lab.json`
+- `docs/screenshots/practice-loop-desktop.png`
+- `docs/screenshots/practice-loop-mobile.png`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `frontend/src/App.tsx`
+- `frontend/src/index.css`
+- `frontend/src/pages/LandingPage.tsx`
+- `frontend/src/App.test.tsx`
+- `frontend/src/landing/PracticeLoopCanvas.tsx`
+- `frontend/src/landing/PracticeLoopScene.tsx`
+- `frontend/src/landing/LandingMotionController.tsx`
+- `frontend/src/landing/landingPreferences.ts`
+- `frontend/src/landing/landingMotion.ts`
+- `frontend/public/practice-loop.svg`
+- `frontend/e2e/landing.spec.ts`
+- `frontend/playwright.config.ts`
+- `frontend/vite.config.ts`
+
+Additions to the initial plan: `App.test.tsx` covers the new lazy landing behavior and static-state controls; the two motion files keep GSAP/Lenis out of the initial static/mobile route; `phase4-lighthouse-lab.json` preserves the measured lab values. `vite.config.ts` adds explicit shared chunk boundaries after the first build pulled Three into mobile; `PracticeLoopCanvas.tsx` uses an explicit R3F root/catalog to keep each raw chunk under 500 KB. `three` is held at 0.159.0, the minimum version accepted by the selected R3F peer range, to keep Three core below that cap. Screenshots are captured from the local rendered page only. Existing app/dashboard routes remain untouched except for preserving the public landing route; no dashboard visual build-out was added.
+
 ## Decisions log
 
 - The supplied master specification supersedes the earlier Phase-0-only implementation scope. Preserve the existing Phase 0 commit; do not amend it.
@@ -184,6 +214,7 @@ The Supabase client and Playwright runner were added as planned dependencies. Th
 - The scaffold file plan is expanded to include the Vite template's app/node TypeScript configs, its Oxlint config, and the four individually generated shadcn components requested in Phase 1. This is the exact planned addition; unused Vite demo assets will not be retained.
 - Add `frontend/src/App.test.tsx` and `frontend/src/test-setup.ts` to the plan because the Phase 1 build gate requires a runnable frontend test command, not only lint/typecheck/build.
 - Add `backend/tests/test_security.py` to cover the local-only fixture identity guard and production boot prohibition.
+- Phase 4 required two planned-file additions: a lean R3F root and React/3D chunk split were needed after the first lazy chunk measured 933,690 B raw; the final largest raw chunk is 467,345 B. Separate landing motion/controller modules prevent static mobile and dashboard routes from downloading GSAP, Lenis, or Three.
 
 ## Phase log
 
@@ -193,6 +224,7 @@ The Supabase client and Playwright runner were added as planned dependencies. Th
 | 1 | Complete | Frontend lint/typecheck/test/build pass; backend Ruff/mypy/pytest pass; browser routes and API health verified | Production JS 259,984 B raw / 70,664 B Brotli; CSS 34,554 B raw / 6,137 B Brotli. Lab Lighthouse/FPS not measured | `ee849a61e6a61d6dfaa5b1d8a198aadf9de94557` | No remote configured; no external push |
 | 2 | Complete | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | `76e248d` | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
 | 3 | Complete locally | Backend lock/Ruff/mypy/pytest (31 passed); frontend lint/typecheck/unit (1 passed)/build; mocked Playwright onboarding (1 passed, including reload/resume, keyboard focus, and claim/evidence distinction); `supabase db reset` + 16 pgTAP checks; local PostgreSQL profile/target API integration | Landing JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli; largest auth route 43,715 B raw / 13,669 B Brotli. Lighthouse and field data not measured. | `df3b53a` | Supabase providers are not configured; no external auth claim |
+| 4 | Complete locally; hard gate passed | Frontend lint/typecheck/build, Vitest (1 passed), Playwright (8 passed, including desktop/mobile frame profiles, scroll long-task, keyboard, 360px, reduced-motion, coarse-pointer, and actual no-WebGL fallback); backend Ruff/mypy/pytest (31 passed) | Mobile Lighthouse median 100 / LCP 1,513 ms / CLS 0 / TBT 0 ms / FCP 759 ms; desktop score 99 / LCP 478 ms / CLS 0.004 / TBT 106 ms / FCP 209 ms. Desktop WebGL 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps RAF, p95 16.7 ms, no WebGL. Initial JS 108,502 B Brotli; CSS 44,321 B raw; largest raw chunk 467,345 B. Full details and screenshots recorded. | Pending `feat: practice loop 3d landing` commit | None for Phase 4; no physical-device or field metrics |
 
 ## Owner actions needed
 
@@ -217,3 +249,8 @@ To enable account-backed auth, configure a Supabase project, set frontend `VITE_
 - The E2E browser flow uses mocked API responses only. It tests protected-route redirection, keyboard focus, persisted onboarding step after reload, and that a self-reported claim remains “Not yet assessed” without evidence.
 - The local profile/target API integration passed against PostgreSQL; a final database reset restored the clean DEMO fixture afterward. No external Supabase provider was exercised.
 - Phase 3 implementation commit: `df3b53a` (`feat: auth, onboarding and dashboard`). The follow-up documentation commit records its hash. Next: Phase 4 Practice Loop prototype; keep the full dashboard gated on measured landing performance and accessibility.
+- Phase 4 Step 0 added the requested `origin` and fetched successfully. The remote currently has no branch refs. Do not publish this private workspace's source; keep phase commits local and record this limitation rather than pushing.
+- The default React Three Fiber `Canvas` import initially produced a 933,690 B raw lazy chunk and missed the per-chunk cap. Replaced it with an explicit `createRoot` integration and registered only the used Three constructors; split React, Three, GSAP, and Lenis chunks. The final largest chunk is 467,345 B raw.
+- First Lighthouse inspection found the shared React runtime had been grouped with Drei, causing mobile to fetch Three despite the static fallback. A dedicated React vendor chunk fixed this; the final mobile trace contains no Three.js chunks (86,183 B total transfer).
+- The first Playwright pass reused a pre-existing production preview because the test config allows server reuse; the production build correctly omits the local DEMO button. Stopped the preview and reran the full suite against the configured Vite test server.
+- Phase 4 full local gate passed: frontend lint/typecheck/unit/build; Playwright 8/8; backend Ruff/mypy/pytest 31/31; Lighthouse, WebGL/mobile frame profiles, no-long-task scroll trace, and screenshots are recorded in `docs/PERFORMANCE.md`, `docs/performance/phase4-lighthouse-lab.json`, and `docs/screenshots/`.

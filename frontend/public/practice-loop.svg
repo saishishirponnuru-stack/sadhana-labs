@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680" fill="none">
+  <rect width="1000" height="680" rx="8" fill="#191C19"/>
+  <path d="M193 331C193 191 359 111 510 135C663 159 789 214 807 334C824 449 663 530 515 503C368 477 204 474 193 331Z" stroke="#6D7568" stroke-width="38" stroke-linecap="round"/>
+  <path d="M193 331C193 191 359 111 510 135C663 159 789 214 807 334C824 449 663 530 515 503C368 477 204 474 193 331Z" stroke="#B7F36B" stroke-width="3" stroke-dasharray="3 14"/>
+  <circle cx="277" cy="228" r="20" stroke="#F3EFDF" stroke-width="5"/>
+  <circle cx="414" cy="155" r="20" stroke="#F3EFDF" stroke-width="5"/>
+  <circle cx="545" cy="166" r="20" stroke="#F3EFDF" stroke-width="5"/>
+  <circle cx="681" cy="233" r="20" fill="#B7F36B"/>
+  <circle cx="775" cy="326" r="20" fill="#B7F36B"/>
+  <circle cx="690" cy="436" r="20" fill="#B7F36B"/>
+  <path d="M229 86H456" stroke="#F3EFDF" stroke-opacity=".4"/>
+  <text x="229" y="67" fill="#F3EFDF" font-family="monospace" font-size="17" letter-spacing="2">CLAIMED · HOLLOW</text>
+  <path d="M558 579H811" stroke="#B7F36B" stroke-opacity=".6"/>
+  <text x="558" y="610" fill="#B7F36B" font-family="monospace" font-size="17" letter-spacing="2">DEMONSTRATED · EVIDENCE</text>
+  <text x="80" y="643" fill="#F3EFDF" fill-opacity=".58" font-family="monospace" font-size="14" letter-spacing="1.5">ILLUSTRATIVE MODEL · NO USER DATA</text>
+</svg>

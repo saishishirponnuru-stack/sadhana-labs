@@ -1,0 +1,65 @@
+{
+  "tool": "Lighthouse 13.9.1",
+  "browser": "Google Chrome for Testing 161.0.8219.4",
+  "host": "Windows",
+  "mobile": {
+    "profile": {
+      "formFactor": "mobile",
+      "viewport": "360x800",
+      "deviceScaleFactor": 3,
+      "cpuSlowdownMultiplier": 4,
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "throttlingMethod": "simulate"
+    },
+    "runs": [
+      { "performanceScore": 100, "lcpMs": 1527, "cls": 0, "tbtMs": 0, "fcpMs": 768 },
+      { "performanceScore": 100, "lcpMs": 1513, "cls": 0, "tbtMs": 0, "fcpMs": 759 },
+      { "performanceScore": 100, "lcpMs": 1511, "cls": 0, "tbtMs": 0, "fcpMs": 757 }
+    ],
+    "median": {
+      "performanceScore": 100,
+      "lcpMs": 1513,
+      "cls": 0,
+      "tbtMs": 0,
+      "fcpMs": 759
+    },
+    "totalInitialTransferBytes": 86183,
+    "threeCoreRequested": false
+  },
+  "desktop": {
+    "preset": "desktop",
+    "runs": 1,
+    "performanceScore": 99,
+    "lcpMs": 478,
+    "cls": 0.004,
+    "tbtMs": 106,
+    "fcpMs": 209
+  },
+  "playwrightFrameProfiles": {
+    "desktopWebGL": {
+      "viewport": "1440x980",
+      "sampleSeconds": 7,
+      "medianFps": 59.9,
+      "p95FrameMs": 16.7,
+      "devicePixelRatio": 1,
+      "drawCalls": 6,
+      "triangles": 17136,
+      "quality": "high"
+    },
+    "mobileStatic": {
+      "viewport": "390x844",
+      "sampleSeconds": 5,
+      "medianFps": 59.9,
+      "p95FrameMs": 16.7,
+      "webgl": false,
+      "drawCalls": null,
+      "triangles": null
+    }
+  },
+  "limitations": [
+    "Mobile Lighthouse values are simulated lab results, not a physical Moto G Power run.",
+    "No field Web Vitals were collected.",
+    "The mobile frame profile measures the static fallback; it intentionally initializes no WebGL renderer."
+  ]
+}

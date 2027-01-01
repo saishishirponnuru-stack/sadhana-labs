@@ -36,13 +36,15 @@ These are selected technologies, not claims of connected accounts or deployed se
 │   ├── DESIGN.md
 │   ├── MASTER_SPEC.md       # Supplied implementation contract
 │   ├── PERFORMANCE.md
+│   ├── performance/         # Compact Phase 4 Lighthouse lab record
 │   ├── ROADMAP.md
-│   └── SPEC.md
+│   ├── SPEC.md
+│   └── screenshots/         # Local Phase 4 landing captures
 ├── evals/                   # Reserved for later evaluation phases
 ├── frontend/
 │   ├── public/
 │   ├── e2e/                 # Mocked Playwright auth/onboarding flow
-│   └── src/                 # Auth, onboarding, profile, and minimal app shell
+│   └── src/                 # Practice Loop landing, auth, onboarding, app shell
 └── supabase/
     ├── migrations/          # Database schema and row-level security
     ├── tests/               # pgTAP database checks
@@ -79,8 +81,8 @@ The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the loca
 
 ## Phase status
 
-**Phase 3 is complete locally** in `df3b53a`. It adds profile and target APIs, optional self-reported claims, local DEMO/provider auth routing, resumable onboarding, and a minimal data-backed shell. External Supabase providers are not configured. The full dashboard and cinematic 3D landing experience remain unbuilt pending the Phase 4 performance/accessibility gate. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
+**Phases 0–4 are complete locally.** Phase 4 adds the Practice Loop landing prototype with an interactive desktop scene and complete static mobile, reduced-motion, and no-WebGL alternatives. Local desktop/mobile captures are [practice-loop-desktop.png](docs/screenshots/practice-loop-desktop.png) and [practice-loop-mobile.png](docs/screenshots/practice-loop-mobile.png). Phase 4 Lighthouse and frame-budget measurements are lab results, not field data. Phase 3 added profile and target APIs, optional self-reported claims, local DEMO/provider auth routing, resumable onboarding, and a minimal data-backed shell. External Supabase providers are not configured.
 
-**Not built yet:** full dashboard, landing 3D experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The app does not invent activity, skills, streaks, approvals, targets, deadlines, or placement outcomes. No screenshots, testimonials, or deployment claims are included.
+**Not built yet:** full dashboard, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The app does not invent activity, skills, streaks, approvals, targets, deadlines, or placement outcomes. The screenshots are local prototype captures, not product or deployment claims.
 
 See the [v1.0 product spec](docs/SPEC.md), [visual identity](docs/DESIGN.md), and [phase roadmap](docs/ROADMAP.md). Planned, simulated, fixture, and unverified behavior must remain clearly labeled as such.
