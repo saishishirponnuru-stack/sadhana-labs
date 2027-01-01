@@ -131,7 +131,52 @@ export interface ProviderReadiness {
     gemini: boolean
     sandbox: boolean
     leetcode: boolean
+    github_connect: boolean
+    embeddings: boolean
   }
+}
+
+export interface GitHubRepository {
+  id: string
+  owner: string
+  name: string
+  default_branch: string | null
+  private: boolean
+  indexed_sha?: string | null
+  status?: 'connected' | 'indexing' | 'indexed' | 'stale' | 'error' | 'disconnected'
+  last_indexed_at?: string | null
+  file_count?: number
+  chunk_count?: number
+  excluded_count?: number
+}
+
+export interface GitHubConnectionStatus {
+  connected: boolean
+  expires_at: string | null
+  repositories: GitHubRepository[]
+  note: string
+}
+
+export interface GitHubIndexJob {
+  id: string
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled'
+  started_at: string | null
+  finished_at: string | null
+  error: string | null
+  stats: Record<string, number>
+}
+
+export interface GitHubSearchResult {
+  chunk_id: string
+  repo_id: string
+  owner: string
+  name: string
+  path: string
+  start_line: number
+  end_line: number
+  content: string
+  score: number
+  commit_sha: string | null
 }
 
 export interface DrillProblem {
@@ -308,6 +353,48 @@ export const api = {
       { method: 'DELETE' },
     ),
   getProviderReadiness: () => request<ProviderReadiness>('/health/ready'),
+  getGitHubStatus: () => request<GitHubConnectionStatus>('/api/v1/github/status'),
+  connectGitHub: (pat: string, expiresAt: string) =>
+    request<{ connected: boolean; login: string; expires_at: string; note: string }>(
+      '/api/v1/github/connect',
+      {
+        method: 'POST',
+        ...jsonBody({ pat, expires_at: expiresAt }),
+      },
+    ),
+  listAvailableGitHubRepositories: () =>
+    request<GitHubRepository[]>('/api/v1/github/available-repositories'),
+  listGitHubRepositories: () =>
+    request<GitHubRepository[]>('/api/v1/github/repositories'),
+  selectGitHubRepository: (owner: string, name: string) =>
+    request<GitHubRepository>('/api/v1/github/repositories', {
+      method: 'POST',
+      ...jsonBody({ owner, name }),
+    }),
+  indexGitHubRepository: (repoId: string, confirmExternalProcessing: boolean) =>
+    request<GitHubIndexJob>(`/api/v1/github/repositories/${repoId}/index`, {
+      method: 'POST',
+      ...jsonBody({ confirm_external_processing: confirmExternalProcessing }),
+    }),
+  getGitHubIndexJob: (jobId: string) =>
+    request<GitHubIndexJob>(`/api/v1/github/jobs/${jobId}`),
+  deleteGitHubRepository: (repoId: string) =>
+    request<{ deleted: boolean }>(`/api/v1/github/repositories/${repoId}`, {
+      method: 'DELETE',
+    }),
+  disconnectGitHub: () =>
+    request<{ disconnected: boolean; message: string }>('/api/v1/github/connect', {
+      method: 'DELETE',
+    }),
+  searchGitHub: (query: string, repoId: string | null, confirmExternalProcessing: boolean) =>
+    request<{ results: GitHubSearchResult[]; note: string }>('/api/v1/github/search', {
+      method: 'POST',
+      ...jsonBody({
+        query,
+        repo_id: repoId,
+        confirm_external_processing: confirmExternalProcessing,
+      }),
+    }),
   listDrills: () => request<DrillProblem[]>('/api/v1/drills'),
   getDrill: (slug: string) =>
     request<DrillProblemDetail>(`/api/v1/drills/${encodeURIComponent(slug)}`),

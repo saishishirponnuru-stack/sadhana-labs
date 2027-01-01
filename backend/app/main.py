@@ -14,6 +14,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.drills import router as drills_router
+from app.api.github import router as github_router
 from app.api.health import router as health_router
 from app.api.leetcode import router as leetcode_router
 from app.api.plans import router as plans_router
@@ -104,4 +105,5 @@ app.include_router(skills_router)
 app.include_router(plans_router)
 app.include_router(leetcode_router)
 app.include_router(drills_router)
+app.include_router(github_router)
 app.include_router(revision_router)

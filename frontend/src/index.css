@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @source not "./pages/DrillsPage.tsx";
+@source not "./pages/ProjectsPage.tsx";
 @source not "./pages/RevisionPage.tsx";
 
 @custom-variant dark (&:is(.dark *));
@@ -29,7 +30,6 @@
   --ring: #b7f36b;
   --radius: 0.25rem;
   font-family: "Segoe UI", system-ui, sans-serif;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background: var(--background);

@@ -32,6 +32,11 @@ const OnboardingPage = lazy(() =>
     default: module.OnboardingPage,
   })),
 )
+const ProjectsPage = lazy(() =>
+  import('./pages/ProjectsPage').then((module) => ({
+    default: module.ProjectsPage,
+  })),
+)
 const RevisionPage = lazy(() =>
   import('./pages/RevisionPage').then((module) => ({
     default: module.RevisionPage,
@@ -96,6 +101,7 @@ export default function AuthRoutes() {
               <Route element={<DrillsPage />} path="/app/dsa/:slug" />
               <Route element={<RevisionPage />} path="/app/revision" />
               <Route element={<LeetCodePage />} path="/app/leetcode" />
+              <Route element={<ProjectsPage />} path="/app/projects" />
               <Route element={<SettingsPage />} path="/app/settings" />
             </Route>
             <Route element={<Navigate replace to="/app" />} path="/app/*" />

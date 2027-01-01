@@ -1,6 +1,6 @@
 # Sadhana Labs Build Roadmap
 
-**Status:** Phases 0–6 are complete locally; Phase 7 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
+**Status:** Phases 0–7 are complete locally; Phase 8 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
 
 Every phase must be independently runnable, tested, documented, and committed. Fixtures are clearly labeled `DEMO` and may never appear as real user evidence or product results. The detailed implementation contract is `docs/MASTER_SPEC.md`; product, visual, and performance requirements are in `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/PERFORMANCE.md`.
 
@@ -93,6 +93,8 @@ Every phase must be independently runnable, tested, documented, and committed. F
 **Commit:** `feat: dsa drills with sandboxed judging and revision`
 
 ## Phase 7 — GitHub indexing and hybrid RAG
+
+**Status:** Complete locally. Token encryption, fixed-host selected-repository access, secret-aware indexing, explicit embedding consent, commit-grounded citations, and user/repository-scoped hybrid search are covered by local tests. Real-provider indexing and retrieval recall remain unverified.
 
 **Scope:** User-authorized read-only repository access, secret-aware indexing, and access-filtered hybrid retrieval.
 

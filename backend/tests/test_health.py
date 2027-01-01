@@ -23,6 +23,8 @@ def test_readiness_discloses_disabled_local_providers_without_secrets() -> None:
         "gemini": False,
         "sandbox": False,
         "leetcode": False,
+        "github_connect": False,
+        "embeddings": False,
     }
     assert "secret" not in response.text.lower()
 

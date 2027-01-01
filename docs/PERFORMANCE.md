@@ -79,6 +79,17 @@ The 512 MB backend target is RSS < 400 MB with one Uvicorn worker. Hot-path quer
 - Playwright 1.66.1 local Chromium, serial suite (10/10): desktop landing median 59.9 fps, p95 16.7 ms, 6 calls, 17,136 triangles; static mobile fallback median 59.9 fps, p95 16.8 ms, zero WebGL calls/triangles. A parallel eight-worker run caused machine contention and recorded desktop p95 33.3 ms; the same test passed alone and the complete serial run met the budget. This is local browser evidence, not a physical-device measurement.
 - No Phase 6 Lighthouse rerun was performed because the landing and app shell were unchanged. The Phase 4 Lighthouse report remains the latest, and no field or remote sandbox performance is claimed.
 
+## Phase 7 route and retrieval detail
+
+| Phase | Commit | Environment / method | Result | Gate |
+|---|---|---|---|---|
+| 7 | Local Phase 7 validation; commit hash recorded in the next build-state handoff | Windows; Node 24.16.0; Vite 8.4.6 production build; Node `zlib` Brotli; Playwright 1.66.1 Chromium serially | Projects route 11,490 B raw / 3,120 B Brotli; Projects CSS 2,898 B raw / 752 B Brotli; global CSS 44,983 B raw / 8,179 B Brotli. Full browser suite 11/11; desktop Practice Loop 59.9 fps, p95 16.7 ms, 6 calls, 17,136 triangles; static mobile fallback 59.9 fps, p95 16.7 ms, no WebGL. No Lighthouse rerun; Phase 4 remains latest. pgTAP confirms lexical retrieval and scope boundaries. No real repository, embedding provider, or recall@10 corpus was available, so semantic quality is not measured. | Local build, browser, and database gates pass; provider-backed retrieval quality and field performance remain unverified |
+
+- The lazy Projects route is 11,490 B raw / 3,120 B Brotli, and its route CSS is 2,898 B raw / 752 B Brotli. Global CSS is 44,983 B raw / 8,179 B Brotli, within the 45 KB raw gate after excluding ProjectsPage utility scanning and removing the redundant `text-rendering: optimizeLegibility` declaration. Projects route and style are code-split, and all JavaScript chunks remain below 500 KB raw.
+- The full serial Playwright suite passed 11/11. Landing rerun measured desktop 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback measured 59.9 fps, p95 16.7 ms, no WebGL. The existing landing test recorded zero scroll long tasks. These are local Chromium results, not physical-device or field data.
+- Supabase local reset and 33 pgTAP assertions passed. Fixture SQL validates lexical hybrid retrieval and checks that user/repository filters apply to both candidate CTEs before their limits. With no authorized real repository, Gemini key, or labeled retrieval benchmark, semantic recall@10 and live provider latency are **Not measured**. No synthetic embeddings are used by application flows.
+- No Phase 7 Lighthouse rerun was performed. Phase 4 remains the latest Lighthouse assessment; no field result is claimed.
+
 ## Phase notes
 
 - Do not add fabricated or synthetic performance results. Clearly label local lab results and fixture-based checks.

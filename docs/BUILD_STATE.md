@@ -1,8 +1,8 @@
 # Build State
 
 **Current phase:** Phase 7 — GitHub indexing and hybrid RAG
-**Status:** Phases 0–6 are complete and committed locally. Phase 7 is next; no Phase 7 implementation has started.
-**Resume point:** Begin Phase 7 from `docs/MASTER_SPEC.md` §11 and the Phase 7 section below. Keep GitHub access read-only and opt-in; do not index a real repository without explicit authorization. Commit with `feat: github indexing and hybrid rag`.
+**Status:** Phases 0–7 are complete locally. Phase 7 local gates pass; provider-backed indexing and real-repository retrieval quality remain unverified.
+**Resume point:** Begin Phase 8, following its `docs/MASTER_SPEC.md` contract: implement versioned typed agent state, deterministic routing, PostgreSQL checkpointing in a non-exposed schema, and interrupt/resume with the existing daily planner as fallback. Keep provider calls optional and do not fabricate evidence.
 
 ## Baseline
 
@@ -19,7 +19,7 @@
 - [x] Phase 4 — 3D landing prototype (hard gate passed locally)
 - [x] Phase 5 — LeetCode connect and sync (all local gates pass; committed locally)
 - [x] Phase 6 — DSA coach, sandbox, and revision (local gates pass; remote execution remains disabled)
-- [ ] Phase 7 — GitHub indexing and hybrid RAG
+- [x] Phase 7 — GitHub indexing and hybrid RAG (local gates pass; real provider/retrieval recall unverified)
 - [ ] Phase 8 — PlacementIntelligenceAgent
 - [ ] Phase 9 — Mocks and project defense
 - [ ] Phase 10 — Companies, career, learning planner, notifications
@@ -278,6 +278,40 @@ The existing schema already contains authored-problem, attempt, revision-card, a
 
 The full Phase 6 gate passed locally: Ruff, mypy, 63 backend tests, frontend lint/typecheck/unit/build, 10 Playwright tests, and 25 pgTAP assertions. A real local PostgreSQL transaction exercised start/reserve, judged evidence, idempotency replay, and FSRS review, then rolled back. The default local sandbox remains disabled; Modal/E2B adapters are opt-in and were not live-tested. Browser frame tests are run serially to avoid machine contention affecting the measured p95 frame time.
 
+## Phase 7 exact file plan
+
+Create or update only these files for selected-repository indexing and hybrid retrieval:
+
+- `README.md`
+- `docs/BUILD_STATE.md`
+- `docs/PERFORMANCE.md`
+- `docs/ROADMAP.md`
+- `backend/pyproject.toml`
+- `backend/uv.lock`
+- `backend/app/api/github.py`
+- `backend/app/api/health.py`
+- `backend/app/core/config.py`
+- `backend/app/core/crypto.py`
+- `backend/app/db/github_repository.py`
+- `backend/app/domain/github.py`
+- `backend/app/main.py`
+- `backend/app/providers/embeddings.py`
+- `backend/app/providers/github.py`
+- `backend/tests/test_api_github.py`
+- `backend/tests/test_github_domain.py`
+- `backend/tests/test_github_indexer.py`
+- `backend/tests/test_github_provider.py`
+- `supabase/migrations/20270101000004_github_indexing.sql`
+- `supabase/tests/database_test.sql`
+- `frontend/src/AuthRoutes.tsx`
+- `frontend/src/components/AppShell.tsx`
+- `frontend/src/lib/api.ts`
+- `frontend/src/pages/ProjectsPage.tsx`
+- `frontend/src/pages/Projects.css`
+- `frontend/e2e/projects.spec.ts`
+
+The initial schema already provides encrypted-token storage, repository/file metadata, user-scoped chunks, HNSW/FTS indexes, an RRF hybrid search function, and `sync_jobs`. Add migration guards/indexes without exposing the connection table. Never fetch user-provided URLs; use the fixed GitHub API host and selected owner/repository names. Filter private/binary/large files and detected secrets before persistence. AST-aware Python chunks and bounded structural text chunks carry path/line/commit citations. Embedding requests require separate explicit consent and configured Gemini credentials; no synthetic vectors or repository fixtures are presented as user data.
+
 ## Decisions log
 
 - The supplied master specification supersedes the earlier Phase-0-only implementation scope. Preserve the existing Phase 0 commit; do not amend it.
@@ -300,6 +334,7 @@ The full Phase 6 gate passed locally: Ruff, mypy, 63 backend tests, frontend lin
 - Phase 4 required two planned-file additions: a lean R3F root and React/3D chunk split were needed after the first lazy chunk measured 933,690 B raw; the final largest raw chunk is 467,345 B. Separate landing motion/controller modules prevent static mobile and dashboard routes from downloading GSAP, Lenis, or Three.
 - Phase 5 uses FastAPI background processing only after the queued job transaction commits; persisted job state is not a durable task queue and requires a later sync attempt to recover stale jobs. Sync remains disabled by default because LeetCode's public GraphQL contract is undocumented and unverified.
 - Phase 6 keeps `SANDBOX_PROVIDER=disabled` as the local default. Modal and E2B adapters are opt-in and receive no secrets, network, host mounts, or production data; local execution is intentionally not implemented because no safe host-side isolation boundary is available for this workspace.
+- Phase 7 uses a user-entered fine-grained GitHub token encrypted with AES-GCM; token encryption key material is supplied only through `TOKEN_ENCRYPTION_KEY`. GitHub API calls use a fixed host, selected repos only, and read-only requests. The user must separately consent before selected source/query text is sent to Gemini embeddings. No live tokens, repository content, or embeddings are present in fixtures.
 
 ## Phase log
 
@@ -313,6 +348,14 @@ The full Phase 6 gate passed locally: Ruff, mypy, 63 backend tests, frontend lin
 | 5 | Complete locally | Backend Ruff/mypy, lock check, pytest (46 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (9 passed); local Supabase CLI 3.8.0 pgTAP (21 passed) | LeetCode route 10,839 B raw / 2,823 B Brotli; authenticated route shell 44,183 B / 13,803 B; CSS 44,986 B / 8,183 B. Route, shell, CSS, and per-chunk budgets pass. Phase 4 Lighthouse was not rerun because landing code did not change; provider is not live-verified. | `97b36df` (`feat: leetcode sync and daily challenge evidence`) | Set `LEETCODE_ENABLED=true` only after reviewing the undocumented provider; external auth/provider setup remains unconfigured |
 | 6 | Complete locally | Backend Ruff, `uv run --locked mypy app`, pytest (63 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (10 passed serially); local Supabase pgTAP (25 passed); rolled-back PostgreSQL workflow integration | Desktop Practice Loop recheck: 59.9 fps, p95 16.7 ms, 6 calls, 17,136 triangles. Mobile static fallback: 59.9 fps, p95 16.8 ms, no WebGL. CSS 44,994 B raw / 8,193 B Brotli; DSA route 11,875 B raw / 3,141 B Brotli; lazy editor 474,670 B raw / 131,522 B Brotli; lazy practice CSS 11,218 B raw / 2,510 B Brotli. Lighthouse not rerun; Phase 4 lab results remain latest. | `59df2a0` (`feat: dsa drills with sandboxed judging and revision`) | No sandbox provider credentials; live Modal/E2B execution and production isolation remain unverified |
 
+## Phase 7 result
+
+- Backend: `uv lock --check`, Ruff, mypy, and pytest passed (81 tests).
+- Frontend: lint, typecheck, unit test (1), build, and the full serial Playwright suite (11) passed.
+- Database: `supabase db reset` applied migration `20270101000004_github_indexing.sql`; all 33 pgTAP assertions passed.
+- Performance: Projects route 11,490 B raw / 3,120 B Brotli; route CSS 2,898 B raw / 752 B Brotli; global CSS 44,983 B raw / 8,179 B Brotli, within the 45 KB raw budget. Desktop landing recheck 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps, p95 16.7 ms, no WebGL. Lighthouse not rerun.
+- Retrieval: fixture SQL proves lexical result and user/repository filtering; semantic recall@10 and live-provider latency are not measured because no authorized real repository, Gemini config, or labeled relevance set exists.
+
 ## Owner actions needed
 
 To enable account-backed auth, configure a Supabase project, set frontend `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, set backend `SUPABASE_URL` and `AUTH_MODE=jwt`, and enable Email, Google, and GitHub providers plus the `/auth/callback` redirect. Until then, the non-production local `DEMO` path is the only verified auth flow. No external account or deployment is configured.
@@ -320,6 +363,8 @@ To enable account-backed auth, configure a Supabase project, set frontend `VITE_
 LeetCode sync remains off by default. To opt in, set backend `LEETCODE_ENABLED=true` after reviewing the undocumented public GraphQL contract; a username is not proof of account ownership. Manual imports and explicit confirmations remain available without this flag.
 
 Sandbox execution is disabled by default (`SANDBOX_PROVIDER=disabled`). To test a remote provider, configure either `SANDBOX_PROVIDER=modal` with `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, or `SANDBOX_PROVIDER=e2b` with `E2B_API_KEY`. No provider credentials are configured or committed. Do not enable a provider in production until its isolation and operational limits have been independently reviewed; local host execution is intentionally unavailable.
+
+GitHub project indexing requires `TOKEN_ENCRYPTION_KEY` (URL-safe Base64 encoding of exactly 32 random bytes), a user-authorized fine-grained GitHub token entered through the Projects UI with read-only Contents and Metadata permissions, and `GEMINI_API_KEY` plus `GEMINI_EMBEDDING_MODEL`. Configure only the named keys in the backend environment; the user must explicitly authorize the selected repository and external embedding processing. Without a real authorized repository and labeled query/chunk set, recall@10 and provider latency remain unmeasured.
 
 ## Known failures and exact next step
 
@@ -354,3 +399,8 @@ Sandbox execution is disabled by default (`SANDBOX_PROVIDER=disabled`). To test 
 - Phase 6 validation: backend Ruff, locked mypy, and pytest (63/63); frontend lint/typecheck/Vitest/build; Playwright (10/10 serial); local pgTAP (25/25); and a rolled-back local database workflow check passed. The desktop/mobile screenshots touched by Playwright were restored to the committed Phase 4 captures.
 - The database seed now contains 50 original authored Python exercises with visible and hidden tests, hints, and solution writeups. Only fully passed judged submissions can append evidence; visible runs and provider errors cannot. Revision reviews persist FSRS state and review history.
 - Phase 6 implementation commit: `59df2a0` (`feat: dsa drills with sandboxed judging and revision`). It remains local. The next independent phase is GitHub indexing and hybrid RAG; require explicit repository authorization before indexing.
+- Phase 7 initial Ruff found import ordering in a new indexer test; Ruff autofix applied it. The initial pgTAP addition incorrectly wrapped the assertion helper `has_function()` in `ok()`; it was changed to invoke the pgTAP assertion directly, after which all 33 assertions passed.
+- The first Projects E2E run exposed an incorrectly intercepted health-readiness request; a dedicated mock route made the test deterministic. The test then verified the password field disappears after connect and that the token is not stored in browser storage. The full serial suite passes 11/11.
+- The Phase 7 E2E landing checks rewrote the two committed Phase 4 screenshots. The test-generated changes were restored; the originals remain unchanged.
+- Phase 7 local gates pass, but recall@10 is not a pass: there is no authorized repository, Gemini configuration, or labeled relevance set. Keep this explicit and do not send fixture source to the live provider.
+- Phase 7 commit message: `feat: github indexing and hybrid rag`. After the commit, start Phase 8 immediately; no push is allowed by the local-only repository guidance.

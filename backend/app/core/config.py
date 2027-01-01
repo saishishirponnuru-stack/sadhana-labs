@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     supabase_url: str | None = None
     supabase_secret_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    gemini_embedding_model: str | None = None
+    token_encryption_key: SecretStr | None = None
     modal_token_id: SecretStr | None = None
     modal_token_secret: SecretStr | None = None
     e2b_api_key: SecretStr | None = None

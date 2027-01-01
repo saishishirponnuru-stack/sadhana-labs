@@ -3,7 +3,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path = extensions, public;
 
-SELECT plan(25);
+SELECT plan(33);
 
 SET LOCAL ROLE service_role;
 
@@ -80,6 +80,43 @@ VALUES (
     'demo-jd.txt',
     'Evidence-backed array and hashing practice requirements.',
     'pgTap-fixture'
+);
+
+INSERT INTO public.github_repos (
+    id, user_id, owner, name, default_branch, status
+)
+VALUES (
+    '90000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000001',
+    'demo-fixture',
+    'authorized-retrieval',
+    'main',
+    'indexed'
+);
+
+INSERT INTO public.chunks (
+    id,
+    user_id,
+    source_type,
+    repo_id,
+    path,
+    start_line,
+    end_line,
+    content,
+    content_hash,
+    source_sha
+)
+VALUES (
+    '30000000-0000-4000-8000-000000000002',
+    '00000000-0000-4000-8000-000000000001',
+    'repo',
+    '90000000-0000-4000-8000-000000000001',
+    'src/fixture.py',
+    1,
+    2,
+    'Fixture-only authorized retrieval chunk.',
+    'pgTap-repo-fixture',
+    'pgTap-commit-fixture'
 );
 
 INSERT INTO public.daily_plans (
@@ -389,6 +426,100 @@ SELECT ok(
     NOT has_column_privilege('authenticated', 'public.problems', 'hints', 'SELECT')
       AND NOT has_column_privilege('authenticated', 'public.problems', 'solution_md', 'SELECT'),
     'authenticated clients cannot directly read hints or solutions'
+);
+SELECT has_function(
+    'public',
+    'hybrid_search_repo',
+    ARRAY['text', 'extensions.vector', 'integer', 'uuid', 'uuid'],
+    'repository hybrid search is available to the trusted index API'
+);
+SELECT ok(
+    NOT has_function_privilege(
+        'authenticated',
+        'public.hybrid_search_repo(text,extensions.vector,integer,uuid,uuid)',
+        'EXECUTE'
+    )
+      AND NOT has_function_privilege(
+        'anon',
+        'public.hybrid_search_repo(text,extensions.vector,integer,uuid,uuid)',
+        'EXECUTE'
+    ),
+    'authenticated and anonymous clients cannot invoke repository hybrid search'
+);
+SELECT ok(
+    NOT has_table_privilege('authenticated', 'public.github_connections', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.github_connections', 'UPDATE'),
+    'GitHub token envelopes are inaccessible to authenticated SQL clients'
+);
+SELECT ok(
+    (
+        SELECT length(function_definition)
+             - length(replace(function_definition, 'c.user_id = user_id_filter', ''))
+             >= 2 * length('c.user_id = user_id_filter')
+           AND length(function_definition)
+             - length(replace(function_definition, 'c.repo_id = repo_id_filter', ''))
+             >= 2 * length('c.repo_id = repo_id_filter')
+        FROM (
+            SELECT pg_get_functiondef(
+                'public.hybrid_search_repo(text,extensions.vector,integer,uuid,uuid)'
+                    ::regprocedure
+            ) AS function_definition
+        ) AS definition
+    ),
+    'both ranked candidate sets filter user and selected repository before LIMIT'
+);
+SELECT is(
+    (
+        SELECT count(*)
+        FROM public.hybrid_search_repo(
+            'authorized retrieval',
+            NULL::extensions.vector(768),
+            10,
+            '00000000-0000-4000-8000-000000000001',
+            '90000000-0000-4000-8000-000000000001'
+        )
+    ),
+    1::bigint,
+    'repo-filtered hybrid search returns the matching owned fixture chunk'
+);
+SELECT is(
+    (
+        SELECT count(*)
+        FROM public.hybrid_search_repo(
+            'authorized retrieval',
+            NULL::extensions.vector(768),
+            10,
+            '00000000-0000-4000-8000-000000000001',
+            '90000000-0000-4000-8000-000000000099'
+        )
+    ),
+    0::bigint,
+    'repo-filtered hybrid search does not return a different repository'
+);
+SELECT is(
+    (
+        SELECT count(*)
+        FROM public.hybrid_search_repo(
+            'authorized retrieval',
+            NULL::extensions.vector(768),
+            10,
+            '00000000-0000-4000-8000-000000000099',
+            NULL
+        )
+    ),
+    0::bigint,
+    'user-filtered hybrid search does not return another user chunk'
+);
+SELECT throws_ok(
+    $$INSERT INTO public.github_connections (user_id, encrypted_pat, expires_at)
+      VALUES (
+        '00000000-0000-4000-8000-000000000001',
+        'github_pat_plaintext_fixture',
+        now() + interval '30 days'
+      )$$,
+    '23514',
+    NULL,
+    'plaintext GitHub tokens cannot be persisted in the encrypted-token column'
 );
 
 SELECT * FROM finish();

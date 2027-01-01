@@ -62,6 +62,14 @@ export function AppShell() {
               className={({ isActive }) =>
                 `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
               }
+              to="/app/projects"
+            >
+              Projects
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
+              }
               to="/app/settings"
             >
               Settings

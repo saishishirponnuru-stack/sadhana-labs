@@ -12,6 +12,8 @@ class ProviderStatus(BaseModel):
     gemini: bool
     sandbox: bool
     leetcode: bool
+    github_connect: bool
+    embeddings: bool
 
 
 class ReadinessResponse(BaseModel):
@@ -45,5 +47,10 @@ async def readiness() -> ReadinessResponse:
             gemini=settings.gemini_api_key is not None,
             sandbox=sandbox_configured,
             leetcode=settings.leetcode_enabled,
+            github_connect=settings.token_encryption_key is not None,
+            embeddings=(
+                settings.gemini_api_key is not None
+                and settings.gemini_embedding_model is not None
+            ),
         ),
     )

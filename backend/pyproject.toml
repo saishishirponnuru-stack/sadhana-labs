@@ -5,6 +5,7 @@ description = "Sadhana Labs API"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "asyncpg>=0.32.0",
+  "cryptography>=44,<47",
   "e2b>=2.68,<3",
   "fastapi[standard]>=0.115,<1",
   "fsrs>=6,<7",
