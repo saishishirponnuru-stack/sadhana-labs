@@ -1,0 +1,35 @@
+[project]
+name = "sadhana-labs-api"
+version = "0.1.0"
+description = "Sadhana Labs API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi[standard]>=0.115,<1",
+  "pydantic-settings>=2.6,<3",
+  "slowapi>=0.1.9,<1",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.27,<1",
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<9",
+  "ruff>=0.8,<1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]

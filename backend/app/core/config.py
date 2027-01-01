@@ -1,0 +1,45 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_name: str = "Sadhana Labs API"
+    auth_mode: Literal["jwt", "fixture"] = "fixture"
+    cors_origins: list[str] = ["http://localhost:5173"]
+    database_url: SecretStr | None = None
+    supabase_url: str | None = None
+    supabase_secret_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    modal_token_id: SecretStr | None = None
+    modal_token_secret: SecretStr | None = None
+    e2b_api_key: SecretStr | None = None
+    enable_local_execution: bool = False
+    sandbox_provider: Literal["modal", "e2b", "judge0", "local", "disabled"] = "disabled"
+    leetcode_enabled: bool = False
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+def assert_auth_configuration(settings: Settings) -> None:
+    if settings.app_env == "production" and settings.auth_mode == "fixture":
+        raise RuntimeError("Fixture authentication is forbidden in production.")

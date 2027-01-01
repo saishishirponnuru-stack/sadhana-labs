@@ -57,16 +57,17 @@ All motion is progressive enhancement. Semantic content and controls must render
 
 ## Performance budget and gate
 
-These are planned acceptance budgets, not measured results. Phase 2 must measure them on a documented reference mid-range mobile device and a throttled mobile network; record the device, browser, test method, and results.
+These are planned acceptance budgets, not measured results. The landing gate must use the measurement conditions and full budget table in `docs/PERFORMANCE.md`.
 
-- Initial JavaScript transfer: at most **250 KB gzipped**, excluding the separately loaded 3D scene.
-- Lazy-loaded 3D scene JavaScript plus scene assets: at most **1 MB compressed**.
-- Core Web Vitals targets on the landing page: **LCP <= 2.5 s**, **INP <= 200 ms**, and **CLS <= 0.1** in the agreed test setup.
-- Maintain at least **30 fps** during active 3D interaction on the reference device, and pause/reduce work when the scene is not visible.
+- Mobile lab: Moto G Power profile, Slow 4G (1.6 Mbps, 150 ms RTT), 4x CPU slowdown; report median of three Lighthouse runs.
+- Landing initial JavaScript: at most **220 KB Brotli** (180 KB target); lazy 3D chunk: at most **350 KB**.
+- Core Web Vitals: **LCP <= 2.5 s** (2.0 s target), **INP <= 200 ms**, **CLS <= 0.1** (0.05 target), and **TBT <= 300 ms**.
+- Maintain desktop median **>=55 fps** (p95 frame <=22 ms) and mobile median **>=30 fps** (p95 frame <=40 ms), dropping quality tiers when needed.
+- Practice Loop: at most **25 draw calls** and **120,000 desktop / 60,000 mobile triangles**.
 - Semantic headline, narrative, and primary navigation render without waiting for JavaScript, WebGL, fonts, or animation.
 - Interactions and scrolling remain responsive while the 3D scene loads or runs; if any budget is missed, degrade to the static fallback rather than delaying content or input.
 
-Passing these budgets does not by itself establish broad real-user Web Vitals; label lab measurements as lab measurements. The dashboard must not start until this gate and the reduced-motion, mobile, and no-WebGL fallback checks pass.
+Passing these budgets does not by itself establish broad real-user Web Vitals; label lab measurements as lab measurements. Full conditions and other bundle/backend budgets are tracked in `docs/PERFORMANCE.md`. The dashboard must not start until this gate and the reduced-motion, mobile, and no-WebGL fallback checks pass.
 
 ## Inspiration boundaries
 

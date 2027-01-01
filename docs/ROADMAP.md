@@ -1,115 +1,159 @@
-# Sadhana Labs Phase Roadmap
+# Sadhana Labs Build Roadmap
 
-**Status:** Phase 0 is the only completed phase. All future phases below are planned and unverified.
+**Status:** Phase 0 is complete. Phases 1–12 are planned or in progress; their real status and evidence live in `docs/BUILD_STATE.md`.
 
-Every phase is independently testable and committable. A later phase may not treat synthetic fixtures, simulated integrations, or unverified outputs as real user activity or evidence. Test fixtures must be clearly labeled and isolated from real-user records.
+Every phase must be independently runnable, tested, documented, and committed. Fixtures are clearly labeled `DEMO` and may never appear as real user evidence or product results. The detailed implementation contract is `docs/MASTER_SPEC.md`; product, visual, and performance requirements are in `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/PERFORMANCE.md`.
 
 ## Phase 0 — Specification and repository foundation
 
-**Scope:** Define v1.0 behavior and create a clean repository foundation. No application features.
+**Scope:** Lock product, design, safety, and roadmap intent. No application code was part of this phase.
 
-**Deliverables:** `docs/SPEC.md`, `docs/DESIGN.md`, this roadmap, honest `README.md`, `.gitignore`, placeholder `.env.example`, and frontend/backend/docs/evals skeleton.
+**Deliverables:** `docs/SPEC.md`, `docs/DESIGN.md`, this roadmap, honest `README.md`, placeholder `.env.example`, `.gitignore`, and placeholder frontend/backend/docs/evals structure.
 
-**Tests/checks:** Search the repository for the forbidden name; inspect all files for secrets and application code; verify the complete file list and Git status.
+**Tests/checks:** Forbidden-name search; secret and application-code scan; complete file list and clean status.
 
-**Exit gate:** Specification, phases, non-goals, safety constraints, and open decisions are documented; only placeholders and documentation exist; one foundation commit is created.
+**Exit gate:** Documentation accurately described a planned product and the single Phase 0 foundation commit was created.
 
-## Phase 1 — Evidence ledger and daily priorities
+## Phase 1 — Protocol and monorepo foundation
 
-**Scope:** The smallest vertical slice that proves the core differentiator: separate claimed skills from demonstrated skills, append eligible `skill_evidence`, and return explainable daily priorities through a minimal `PlacementIntelligenceAgent`. Use deterministic planning; no LLM is required to rank priorities.
+**Scope:** Create the always-on contributor protocol and runnable local Vite frontend/FastAPI backend. Provider integrations remain disabled; no feature data is fabricated.
 
-**Deliverables:** Minimal backend/domain model and persistence for claims, eligible activity completion, append-only evidence and derived skill state; versioned deterministic priority function; minimal orchestrator/API returning prioritized activities, rationale, provenance, and insufficient-data states; focused contract documentation.
+**Deliverables:** `AGENTS.md`, `docs/MASTER_SPEC.md`, `docs/BUILD_STATE.md`, `docs/PERFORMANCE.md`; Node 22 + Vite React/TypeScript/Tailwind v4/shadcn setup; FastAPI/Pydantic settings, health endpoints, error envelope, CORS, structured logs, rate-limit and fixture-auth foundations; Supabase local config; CI; complete `.env.example` with empty secrets and safe development flags.
 
-**Tests:** Claim/evidence separation; no assessment without eligible completed activity; append-only correction and duplicate/idempotency behavior; no evidence means “not yet assessed”; deterministic plan ordering and traceable rationale; missing skills/deadlines remain absent; authorization/ownership checks.
+**Tests:** Frontend lint, typecheck, unit test, production build; backend Ruff, mypy, pytest; `/health` and `/health/ready`; production rejects fixture auth; verify no secrets and no generated demo assets.
 
-**Exit gate:** A clean test run proves the complete evidence-to-priority path using explicitly synthetic test fixtures only, while no synthetic fixture can enter real-user data paths. The selected skill taxonomy, assessment rubric/aggregation policy, and initial planning rule parameters are agreed before implementation.
+**Exit gate:** Both applications run locally without external credentials; all local checks pass; frontend baseline is recorded honestly. Remote publishing is not required for local verification.
 
-## Phase 2 — 3D landing prototype and performance gate
+**Commit:** `feat: monorepo foundation and build protocol`
 
-**Scope:** Build a landing-page prototype that expresses The Practice Loop and the Claim -> Prove -> Defend -> Plan -> Place narrative. This is a prototype only, not the full product dashboard. It may use only schematic/illustrative evidence states, never fabricated user metrics or simulated results presented as real. Any capability planned for a later phase must be labeled as planned, not presented as working.
+## Phase 2 — Database and evidence engine
 
-**Deliverables:** Responsive React Three Fiber prototype with GSAP ScrollTrigger and Lenis motion; claimed-skill hollow ghost nodes and demonstrated-skill solid signal-green nodes with non-color distinctions; semantic narrative content; reduced-motion, mobile, and no-WebGL static fallbacks; documented performance measurements against `docs/DESIGN.md` budgets.
+**Scope:** Implement Supabase migrations/RLS and deterministic proficiency, revision, and daily-planning domain logic.
 
-**Tests:** Keyboard and assistive-technology access to content and controls; reduced-motion behavior; mobile and WebGL-disabled fallback; content availability before 3D initialization; performance budgets on the documented reference mobile setup; verify animation cannot block reading, scrolling, or input; verify later-phase capabilities are not presented as implemented.
+**Deliverables:** Global skill taxonomy; per-user claims and derived state; append-only evidence and correction linkage; RLS and indexes; Beta proficiency model/decay; FSRS state/review log; deterministic daily planner and rationale; DEMO-only local seed; typed skills/evidence/plan API.
 
-**Exit gate:** All budgets and fallback/accessibility checks in `docs/DESIGN.md` pass and results are recorded. If any budget fails, retain the static fallback and tune or remove motion. Do not begin the full dashboard before this gate passes.
+**Tests:** `supabase db reset`; pgTAP RLS tests; no authenticated evidence update/delete; prior/single result/decay/integrity/cap/replay tests; duplicate/idempotency and unauthorized access; planner ordering, minute budget, absent data, deadlines, revision rules; EXPLAIN evidence for hot queries.
 
-## Phase 3 — Evidence dashboard
+**Exit gate:** A reproducible migration reset plus unit/RLS/contract suites prove that claims never create evidence and DEMO records cannot enter real-user paths.
 
-**Scope:** Build the full, calmer usability-first product dashboard on top of the Phase 1 evidence and daily-priority API, using the shared identity without landing-page spectacle.
+**Commit:** `feat: evidence engine, proficiency model and daily planner`
 
-**Deliverables:** Accessible dashboard views for actual claims, evidence history, derived skill status, and daily priorities with rationale and source links; explicit empty, loading, insufficient-data, and error states.
+## Phase 3 — Auth, onboarding, dashboard shell
 
-**Tests:** Contract and integration tests against the Phase 1 API; empty evidence remains “not yet assessed”; displayed evidence and priorities trace to real persisted records; no fixtures or generated sample metrics are displayed as real; keyboard, responsive, contrast, and screen-reader checks.
+**Scope:** Add Supabase Auth and resumable onboarding. Only the route and empty-state shell for the dashboard may be established; substantive dashboard build-out waits for Phase 4's hard gate.
 
-**Exit gate:** Dashboard states are backed by authorized API data and preserve the claim/evidence distinction; the Phase 2 performance gate is recorded as passing before dashboard implementation begins.
+**Deliverables:** Email/Google/GitHub identity sign-in, PKCE callback, fixture-auth fallback only for local development, profile/target/claimed-skill intake, optional provider connection steps, settings, dashboard shell and empty/loading/error states.
 
-## Phase 4 — Practice activities and evidence assessment
+**Tests:** JWT signature/issuer/audience/expiry/subject checks; production fixture-mode boot rejection; protected-route and redirect allowlist tests; onboarding persistence/resume; claimed updates do not add evidence; Playwright login/onboarding/dashboard-shell flow; keyboard accessibility.
 
-**Scope:** Build coding-drill and mock-interview workflows that can produce evidence only after explicit completion and rubric assessment. Project defense is not yet enabled as an evidence source.
+**Exit gate:** Authentication boundaries and onboarding flow pass tests, and the dashboard remains a data-backed shell with no fabricated metrics until the Phase 4 gate passes.
 
-**Deliverables:** Activity lifecycle, versioned rubrics, assessment provenance, user review surfaces, and safe session/event APIs.
+**Commit:** `feat: auth, onboarding and dashboard`
 
-**Tests:** Lifecycle transitions; incomplete/abandoned session behavior; rubric schema/version handling; event provenance/idempotency; invalid evidence-source rejection; no implied score for missing dimensions.
+## Phase 4 — 3D landing prototype (hard gate)
 
-**Exit gate:** Both activity types pass lifecycle and evidence-integrity tests, with assessments and any model assistance visibly labeled and auditable.
+**Scope:** Build the cinematic Practice Loop landing experience and its Claim → Prove → Defend → Plan → Place narrative. This is not permission to build out dashboard views.
 
-## Phase 5 — Repository connection and grounded project defense
+**Deliverables:** Lazy React Three Fiber scene, GSAP ScrollTrigger/Lenis choreography, kinetic type, SVG poster/fallback, quality tiers and optional development FPS overlay. Planned capabilities are labeled planned; schematic nodes never imply real user data.
 
-**Scope:** User-authorized repository ingestion and a read-only project-defense workflow grounded in actual repository snapshots.
+**Tests:** Lighthouse budgets under the recorded Moto G Power Slow 4G/4× CPU setup; desktop/mobile FPS, p95 frame time, draw calls, triangle counts, bundle size; reduced-motion, 360px, keyboard, no-WebGL, save-data and fallback checks; manual screenshot review.
 
-**Deliverables:** Scoped GitHub authorization, repository snapshot/index lifecycle, source citations, retrieval and abstention behavior, prompt-injection defenses, disconnect/deletion flow.
+**Exit gate:** All landing performance/accessibility budgets in `docs/PERFORMANCE.md` pass and results are recorded. Simplify or remove effects on failure. Only after passing may full dashboard UI be built.
 
-**Tests:** Permission enforcement; citation path/commit accuracy; unsupported/conflicting claim abstention; stale/deleted repository handling; secret exclusion; malicious repository instructions treated as untrusted content.
+**Commit:** `feat: practice loop 3d landing`
 
-**Exit gate:** A permissioned test repository and curated fixtures demonstrate citation-backed answers and reliable abstention; no answer presents an inference as a repository fact.
+## Phase 5 — LeetCode connect and sync
 
-## Phase 6 — Adaptive planning and spaced revision
+**Scope:** Add optional defensive public metadata sync, explicit manual confirmation/import, daily challenge status, and evidence derivation. No passwords, session cookies, auto-submit, statements, editorials, or solution scraping.
 
-**Scope:** Extend the deterministic Phase 1 planner with validated revision records, user availability, and explicitly entered recruitment deadlines.
+**Deliverables:** Provider interface with public/manual/fixture adapters, kill switch, sync state/cache/backoff/deduplication, accepted-submission evidence, daily challenge UI and honest degraded states.
 
-**Deliverables:** Revision scheduling rules, deadline/preferences APIs, versioned priority policy, plan explanations and updates.
+**Tests:** Sanitized contract fixtures; duplicate accepted-submission handling; timeouts/schema/HTML/provider errors create no evidence; stale/manual/disconnected states; rate limits and authorization; no credential/cookie fields or copied LeetCode content.
 
-**Tests:** Due/overdue revision ordering; absent/edited deadlines; time constraints; deterministic tie-breaking; empty and contradictory inputs; provenance of every priority factor.
+**Exit gate:** Core product remains usable with LeetCode disabled or unavailable; only validated accepted submissions and explicit confirmations can produce their lower-weight, labeled evidence.
 
-**Exit gate:** Planning results are reproducible and explainable, and no default company, deadline, study availability, or skill level is introduced.
+**Commit:** `feat: leetcode sync and daily challenge evidence`
 
-## Phase 7 — Career and company intelligence
+## Phase 6 — DSA coach, sandbox, and revision
 
-**Scope:** Add the Career Intelligence and Company Intelligence agents using user-selected goals and source-backed company information.
+**Scope:** Add authored coding drills, judging, a Socratic hint ladder, isolated code execution, and FSRS review queue.
 
-**Deliverables:** Bounded agent contracts, dated source references, structured outputs, user-selected company workflow, uncertainty disclosure.
+**Deliverables:** At least 30 original Python problems, CodeMirror 6, run/submit distinction, Modal provider with E2B alternate and disabled/local dev modes, verdict parser, quota controls, revision flow.
 
-**Tests:** Schema validation; source freshness/citations; unknown-company abstention; no invented targets, job openings, or company facts; tool and authorization boundaries.
+**Tests:** Judged run fixture; limits on source/time/CPU/memory/output; no network or secrets; provider error creates no evidence; local executor rejected outside development; hidden tests not returned; hint/solution integrity penalties; FSRS schedule and review log.
 
-**Exit gate:** Every factual company output is traceable to an approved dated source, and unverified content is labeled or omitted.
+**Exit gate:** Submission flows and provider failure modes pass adversarial tests; no live execution is enabled until isolation is independently reviewed.
 
-## Phase 8 — Hybrid retrieval and learning planner orchestration
+**Commit:** `feat: dsa drills with sandboxed judging and revision`
 
-**Scope:** Add PostgreSQL full-text + pgvector retrieval, cross-encoder reranking, and LangGraph orchestration across the implemented specialist agents. The Learning Planner composes the existing deterministic planning service rather than replacing it with free-form model judgment.
+## Phase 7 — GitHub indexing and hybrid RAG
 
-**Deliverables:** Versioned chunk/index pipeline, access-filtered hybrid retrieval, reranking interface, LangGraph state/checkpoint handling, observability and redacted evaluation traces.
+**Scope:** User-authorized read-only repository access, secret-aware indexing, and access-filtered hybrid retrieval.
 
-**Tests:** Retrieval relevance and citation fidelity; user isolation; stale-index behavior; prompt-injection resistance; graph routing/recovery; structured outputs; trace redaction and retention policy.
+**Deliverables:** Fine-grained selected-repository PAT workflow; background incremental indexing; secret/binary/size exclusions; AST-aware chunks and citations; pgvector + full-text SQL search with RRF; optional reranker remains off until measured.
 
-**Exit gate:** Reviewed evaluation results meet documented thresholds set before test execution; unavailable evidence and dependency failures cause explicit abstention/errors, never success-shaped fabricated output.
+**Tests:** Fixture repo indexing; authorization boundaries; secret quarantine; incremental SHA behavior; user filter inside both retrieval candidate CTEs before limit; citation path/commit accuracy; stale/deleted/disconnected records; recall@10 measurement.
 
-## Phase 9 — Sandboxed coding execution
+**Exit gate:** Access filtering and secret quarantine pass; retrieval quality and failure/abstention results are recorded. A real repository is indexed only if an owner supplies explicit access.
 
-**Scope:** Execute coding-drill submissions in an isolated, resource-limited environment.
+**Commit:** `feat: github indexing and hybrid rag`
 
-**Deliverables:** Ephemeral sandbox, pinned execution images, bounded input/output, operational controls and documented threat model.
+## Phase 8 — PlacementIntelligenceAgent
 
-**Tests:** Network and host-file access denied; CPU/memory/time/output limits; termination and cleanup; malicious input; cross-session isolation; no credentials or production data exposed.
+**Scope:** Add LangGraph orchestration and bounded, typed specialists, with deterministic planning as the fallback.
 
-**Exit gate:** Independent security review and adversarial isolation tests pass before code execution is enabled for users.
+**Deliverables:** Versioned graph state, PostgreSQL checkpointing in a non-exposed schema, deterministic routing, SSE, idempotent nodes, persisted approval interrupts/resume, quota accounting, optional redacted LangSmith traces.
 
-## Phase 10 — Human approvals, production hardening, and v1.0 release
+**Tests:** Routing, typed output validation, interrupt/resume/idempotency, tool allowlists, authz, cancellation, rate/quota/429 degradation, redaction, golden evaluation smoke suite.
 
-**Scope:** Add only explicitly approved consequential integrations, then complete privacy, reliability, accessibility, and release readiness work.
+**Exit gate:** Runs recover safely, unauthorized tools are unreachable, and LLM/provider failures fall back honestly without fabricating evidence or crashing the core app.
 
-**Deliverables:** Exact-action approval previews and records; consent/export/deletion controls; monitoring, backups, incident response, rate limits, operational runbooks, accessibility and production deployment evidence.
+**Commit:** `feat: placement intelligence agent with hitl approvals`
 
-**Tests:** Approval binding/expiry/replay resistance; no-action-without-approval; deletion/export; authorization and security regression suites; backup/restore; load and failure behavior; release build and deployment smoke tests.
+## Phase 9 — Mocks and project defense
 
-**Exit gate:** All v1.0 acceptance criteria in `docs/SPEC.md` pass, external actions remain disabled unless individually approved and tested, and deployment claims are backed by verified deployment evidence.
+**Scope:** Add text-first mock sessions and repository-grounded project defense; only completed, assessed sessions may append their evidence.
+
+**Deliverables:** Streaming mock lifecycle, versioned rubrics/reports, cited defense questions and answers, evidence linkage, evaluation cases.
+
+**Tests:** Session lifecycle; scoring-to-evidence rules; citation precision; insufficient/conflicting evidence abstention; prompt injection in repository text; abandoned sessions create no evidence; LLM assessment is labeled.
+
+**Exit gate:** Golden cases demonstrate source-backed answers and reliable abstention; no unsupported project claim is presented as fact.
+
+**Commit:** `feat: mock interviews and grounded project defense`
+
+## Phase 10 — Companies, career, learning planner, notifications
+
+**Scope:** Add user-selected company/JD intelligence, readiness summaries, weekly planning, and reminders.
+
+**Deliverables:** SSRF-guarded JD URL/paste flow, quoted skill extraction, evidence-based gap view, career summaries, notification inbox/preferences, scheduled reminder job.
+
+**Tests:** SSRF/private-address rejection and response limits; extraction quote provenance; gap calculations and confidence; deadline changes; reminder timezone/quiet hours; no assumed company/deadline; disabled email provider behavior.
+
+**Exit gate:** Company facts and extracted requirements are source-linked; absent evidence and provider failure are explicit; no unapproved external communication is sent.
+
+**Commit:** `feat: company intelligence and adaptive planning`
+
+## Phase 11 — Analytics, export/delete, evaluations, hardening
+
+**Scope:** Add evidence-based analytics, data controls, dev diagnostics, complete golden evaluations, and security/accessibility hardening.
+
+**Deliverables:** Charts with `n`, confidence, and date basis; account/repository deletion and export; RLS/BOLA and security checklist; nightly evaluation workflow; PWA manifest/icons only.
+
+**Tests:** Export/delete/purge coverage; analytics rebuild from evidence; no vanity/fake metrics; OWASP/API authz checklist; dependency/secret scans; full golden evaluation; accessibility audit.
+
+**Exit gate:** Data controls and security tests pass; every evaluation is labeled synthetic/curated/consented and metrics are reported with provenance.
+
+**Commit:** `feat: analytics, data controls and evaluation suite`
+
+## Phase 12 — Performance, deployment, and acceptance
+
+**Scope:** Ratchet performance budgets, deploy only when external accounts are available, and map every v1.0 acceptance criterion to evidence.
+
+**Deliverables:** Lighthouse/size-limit CI gates; staging load-test results; Docker/Render/Vercel/Supabase configuration; honest operations/deployment docs; final acceptance map and not-done list.
+
+**Tests:** Full CI, security suite, load/failure tests, backup/restore where configured, health smoke tests, landing/app bundles, final `docs/PERFORMANCE.md`.
+
+**Exit gate:** Each requirement maps to a test/file/measurement/verified URL or is explicitly partial/blocked with an owner action. No deployment claim is made without verification.
+
+**Commit:** `chore: performance hardening, deployment and acceptance`

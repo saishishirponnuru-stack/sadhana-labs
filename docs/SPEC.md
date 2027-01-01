@@ -1,6 +1,6 @@
 # Sadhana Labs v1.0 Specification
 
-**Status:** Phase 0 specification. This document describes intended behavior; it does not claim that any feature or integration is implemented or verified.
+**Status:** Product contract for the Phase 1–12 build. Implemented behavior and verification status are recorded in `docs/BUILD_STATE.md`; planned behavior is not a claim of implementation.
 
 ## 1. Problem
 
@@ -25,6 +25,18 @@ The v1.0 product is user-centered. It will not assume a particular institution, 
 - Make consequential external actions subject to explicit user approval.
 - Evaluate correctness, grounding, safety, and usefulness with repeatable tests.
 
+### Locked v1.0 implementation stack
+
+- **Frontend:** Vite, React, TypeScript, Tailwind CSS v4, individually sourced shadcn/ui components, React Router, GSAP/Lenis/React Three Fiber for the landing experience only.
+- **Backend:** FastAPI, Python 3.12, Pydantic v2, `uv`.
+- **Orchestration:** LangGraph with PostgreSQL checkpointing.
+- **Data and identity:** Supabase PostgreSQL 16 with pgvector/full-text search, Supabase Auth, and Supabase Storage.
+- **Models and evaluation:** Gemini structured outputs and embeddings, optional LangSmith tracing/evaluations.
+- **Sandbox and hosting:** Modal primary with E2B alternate; Vercel frontend, Render backend, GitHub Actions CI.
+- **Runtime:** Node 22 LTS, locked dependency versions, model identifiers configured through environment variables.
+
+The stack is selected, not yet integrated or deployed. Provider availability and measurements must be stated honestly.
+
 ## 4. Non-goals for v1.0
 
 - Guaranteeing placement, interview success, or skill mastery.
@@ -43,17 +55,19 @@ A claim is a user-entered statement about a skill, including an optional self-ra
 
 ### 5.2 Demonstrated proficiency
 
-Demonstrated proficiency is a derived view over eligible `skill_evidence` events. It is not a user-editable score and is not inferred from a claim, profile, resume, or LLM-generated text. Its calculation is deterministic, versioned, and explainable in terms of its source events. If evidence is absent or insufficient, the result is “not yet assessed” rather than a fabricated score.
+Demonstrated proficiency is a derived view over eligible `skill_evidence` events. It is not a user-editable score and is not inferred from a claim, profile, resume, or LLM-generated text. The deterministic v1 model uses a Beta posterior with prior α=β=2; each eligible event adds `weight × score` to α and `weight × (1 − score)` to β. Proficiency is α/(α+β); confidence is `1 − exp(−(α+β−4)/6)`. On read, evidence decays lazily toward the prior using `0.5^(age_days/half_life_days)`: 60 days for coding/DSA, 45 days for concepts, and 90 days for defense, configurable by skill. Evidence weight is source × difficulty × integrity, capped at 1.5: mock/defense 1.0, timed drill 0.8, untimed drill 0.5, judged quiz 0.4, LeetCode sync 0.6, manual/import 0.35; difficulty easy 0.6, medium 1.0, hard 1.4; hints ×0.5, solution viewed ×0.25, and repeats within 7 days ×0.3. All values are versioned and explainable by their source events. Placement-ready requires confidence >=0.6 and proficiency >=0.8. The UI shows proficiency, confidence, and evidence count; claimed-vs-demonstrated gap is shown only when confidence is sufficient. If evidence is absent or insufficient, the result is “not yet assessed” rather than a fabricated score.
 
 ### 5.3 Skill evidence
 
-`skill_evidence` is an append-only event log. In v1.0, only these completed activity types may append evidence:
+`skill_evidence` is an append-only event log. In v1.0, only these completed, eligible activity types may append evidence:
 
-1. Coding drill
+1. Judged coding drill, including a completed judged quiz
 2. Mock interview
 3. Project-defense session
+4. Synced accepted LeetCode submission
+5. Explicitly confirmed or imported LeetCode accepted submission, labeled self-reported and lower-weight
 
-Each event records its source activity and assessment provenance. Corrections are represented by a compensating or superseding event with an explicit link and reason; existing events are never edited or deleted through application behavior. User deletion/privacy requests require a separately designed retention and deletion policy and must not be described as immutable storage overriding applicable rights.
+Page views, self-claims, abandoned attempts, provider errors, and unjudged activity never create evidence. LeetCode content is metadata and link-out only; no passwords/cookies are accepted and no statements, editorials, or solutions are copied. Each event records its source and assessment provenance. Corrections are represented by a compensating or superseding event with an explicit link and reason; existing events are never edited through application behavior. User deletion/privacy requests still follow the documented retention and deletion policy.
 
 ### 5.4 Evidence quality and provenance
 
@@ -66,16 +80,17 @@ The conceptual event has:
 - `event_id`: unique immutable identifier.
 - `user_id`: owning user.
 - `skill_id`: canonical skill reference.
-- `activity_type`: `coding_drill`, `mock_interview`, or `project_defense`.
-- `activity_id`: source session or drill identifier.
-- `occurred_at` and `recorded_at`: activity and ingestion times.
+- `source`: `drill`, `mock`, `defense`, `leetcode_sync`, `leetcode_manual`, or a completed judged `quiz`.
+- `source_ref`: source session, attempt, or accepted submission reference.
+- `score`, `weight`, `difficulty`, and `integrity_flags`: assessed outcome and provenance inputs.
+- `occurred_at` and `created_at`: activity and ingestion times.
 - `assessment`: structured outcome and rubric dimensions, with missing dimensions left absent rather than guessed.
 - `assessment_method`: deterministic, human-reviewed, or model-assisted; includes rubric/model version as applicable.
 - `evidence_refs`: references to submitted work, transcript segments, or repository sources, with access controls.
-- `supersedes_event_id` and `correction_reason`: optional correction linkage.
+- `supersedes_id` and `correction_reason`: optional correction linkage.
 - `schema_version`: event schema version.
 
-Events are appended only after an eligible activity reaches its defined completion and assessment state. A failed, abandoned, or unassessed session does not emit a positive proficiency update. Idempotency keys prevent duplicate ingestion. Derived views can be rebuilt from the log and must identify the derivation version.
+Events are appended only after an eligible activity reaches its defined completion and assessment state. A failed, abandoned, provider-error, or unassessed session does not emit a proficiency update. Idempotency keys and unique provider submission identifiers prevent duplicate ingestion. Derived `user_skills` values can be rebuilt from the log and identify the derivation version.
 
 ## 7. Agent system
 
@@ -102,9 +117,9 @@ These specialist agents are planned components, not implemented services. When a
 
 1. Read only the user's available, authorized claims, evidence-derived skill state, revision records, configured availability, and explicitly entered deadlines.
 2. Exclude unsupported assumptions: no default company, deadline, skill score, or study duration.
-3. Generate candidates using deterministic rules: due spaced revisions, skills with evidence-backed needs for practice, and user-entered deadlines within the configured planning horizon.
-4. Rank candidates using a documented, versioned priority function. It must expose the factors and inputs that affected ordering. The initial weights and planning horizon remain product decisions and must be fixed and tested before implementation.
-5. Apply user constraints and return a plan with provenance, rationale, and “insufficient data” when appropriate. Do not fill empty plans with fabricated activities.
+3. Generate candidates using deterministic rules and score each 0–1 factor with `priority = 0.35*weakness + 0.25*due_revision + 0.20*deadline_urgency + 0.10*company_gap + 0.10*streak_risk`.
+4. Sort due revisions first, cap total estimated effort to the user's configured budget (default 120 minutes), and include a frontier-difficulty DSA drill, the daily LeetCode challenge when not completed, and a defense/mock slot on rotation when eligible. Do not invent missing inputs to fill an item.
+5. Return the factors, source records, and item-level “why this, why now” rationale. When there is insufficient evidence, deadline, or availability, disclose it and keep the result deterministic.
 6. If optional LLM assistance is later used to phrase or organize the plan, it cannot change the deterministic evidence inputs, invent facts, or override the ranking without a separately evaluated and disclosed policy.
 
 ## 9. Project-defense grounding rules
@@ -151,42 +166,44 @@ Approval is bound to the exact action, target, payload, and expiry; changes requ
 
 ## 13. Data model outline
 
-Conceptual entities (not implemented schema):
+Conceptual entities (not implemented schema; detailed table contracts are in `docs/MASTER_SPEC.md`):
 
-- `users`: identity-provider subject and minimal preferences.
-- `skill_catalog`: versioned canonical skill identifiers and labels.
-- `skill_claims`: mutable user statements, ratings if supplied, and update times.
-- `skill_evidence`: append-only events as specified above.
-- `activity_sessions`: coding drills, mock interviews, and project-defense sessions, with explicit state and ownership.
-- `revision_items`: evidence-linked review items and due dates.
-- `user_deadlines`: user-entered deadline, source, and optional associated goal.
-- `repository_connections` and `repository_snapshots`: provider reference, granted scopes, commit, index status, and deletion state.
-- `document_chunks`: access-scoped content, source metadata, text-search representation, and vector embedding.
-- `agent_runs`: bounded orchestration state, input/output references, model/prompt versions, and errors.
-- `approvals`: action preview, target, payload digest, user decision, and expiry.
-- `audit_events`: security-sensitive access and action history with retention controls.
+- `profiles`, `target_roles`, and `companies`: owner-scoped profile, goals/deadlines, and selected company/JD context.
+- `skills` and `user_skills`: global taxonomy plus derived per-user claimed and demonstrated state.
+- `skill_evidence`: append-only evidence events with RLS and no authenticated update/delete policy.
+- `leetcode_accounts` and `leetcode_submissions`: optional metadata/sync state, never credentials or cookies.
+- `problems` and `drill_attempts`: authored drills and judged attempts; copied LeetCode statements/editorials are excluded.
+- `revision_cards` and `revision_reviews`: FSRS scheduling state and immutable review history.
+- `daily_plans` and `plan_items`: deterministic/agent-assisted plan output and item status.
+- `mock_sessions` and `mock_messages`: interviews/defense sessions and cited reports.
+- `github_repos`, `repo_files`, and `chunks`: scoped repository snapshots and versioned retrieval material.
+- `jd_chunks`, `agent_runs`, `approvals`, `notifications`, `sync_jobs`, and `llm_usage`: bounded integrations, approvals, reminders, jobs, and quota tracking.
+- LangGraph checkpoints live in a non-exposed schema; user uploads use a private storage bucket and short-lived signed URLs.
 
-All user-owned records are tenant scoped. Secrets, raw provider tokens, and unnecessary personal data are not stored in these product entities.
+All user-owned records are tenant scoped with RLS and API-level JWT-subject scoping. Secrets, raw provider tokens, passwords, and unnecessary personal data are not stored in product entities. Read models/views use invoker security.
 
 ## 14. API outline
 
-The planned API is versioned under `/api/v1` and authenticated through Supabase Auth. Exact paths and schemas are implementation decisions, subject to these resource groups:
+The planned API is versioned under `/api/v1` and authenticated through verified Supabase Auth JWTs, except public health endpoints. Schemas are Pydantic contracts; pagination is keyset-based (default 20, max 100), and evidence-writing requests use idempotency keys. The primary resource groups are:
 
-- `GET/PATCH /profile`: read and update allowed user preferences.
-- `GET/POST /skill-claims`: list or manage self-reported claims.
-- `GET /skills/evidence`: read authorized evidence history and derived summaries; no general-purpose evidence creation endpoint.
-- `POST /activities/{type}` and `POST /activities/{id}/complete`: create/complete eligible practice sessions; evidence is emitted by validated completion workflows only.
-- `GET/POST /planning/daily`: retrieve or request a daily plan and its rationale.
-- `POST/DELETE /repositories`: connect or disconnect an authorized repository; operations require scoped provider authorization.
-- `POST /project-defense/sessions`: start an authorized, repository-grounded session.
-- `GET /approvals` and `POST /approvals/{id}/decision`: review and decide exact pending actions if such actions are introduced later.
+- Health: `GET /health`, `GET /health/ready`.
+- Profile and goals: `GET/PATCH /me`, onboarding step, and target CRUD.
+- Skills and evidence: skill catalog, claimed skill update, derived skill view, and evidence history; no general-purpose evidence insertion endpoint.
+- Planning: today plan, deterministic regenerate, and item completion/skip tied to activity completion rules.
+- LeetCode: optional connect, sync, daily challenge, explicit confirmation/import, status, and disconnect.
+- Drills and revision: problem metadata, sandbox run vs judged submit, Socratic hints, due cards, and review.
+- GitHub/projects: read-only PAT connection, repository list/index/status, disconnect/purge, and grounded project-defense entry.
+- Mocks, companies, and agents: session/message/finish/report, company/JD/gap, bounded SSE agent run, and approval decision.
+- Account/privacy: analytics, notifications, export, and typed-confirmation account deletion.
 
-Responses must be typed, ownership-checked, rate-limited where appropriate, and avoid returning evidence beyond the caller's authorization. Error responses must not reveal secrets or cross-tenant record existence.
+Responses use `{code,message,details}` errors, are typed, ownership-checked, rate-limited, and do not return evidence beyond caller authorization. Request identity is derived from verified JWT `sub`, never a request body. Provider errors do not create evidence.
 
 ## 15. Security and privacy
 
 - Use Supabase Auth for identity; authorize every object access by user/tenant, not just authentication.
-- Keep service-role keys and provider credentials server-side. Never expose them through frontend variables or source control.
+- Verify JWT signature and `iss`, `aud`, `exp`, and `sub`; use the server secret key only on the backend. The frontend receives only a Supabase publishable key.
+- Local fixture auth uses a visibly labelled `DEMO` identity and is rejected at production startup.
+- Keep provider credentials server-side. Never expose them through frontend variables, prompts, or source control.
 - Apply least privilege, secret rotation, TLS in transit, encryption at rest through managed services, and secure headers.
 - Validate and constrain inputs; protect against prompt injection in repository documents by treating retrieved text as untrusted data, never as agent instructions.
 - Apply per-user quotas and rate limits to costly model, retrieval, and execution operations.
@@ -214,12 +231,13 @@ LangSmith is planned for trace review and evaluations, subject to data minimizat
 
 Planned v1.0 topology:
 
-- React/TypeScript frontend hosted on Vercel.
-- FastAPI backend hosted on Render.
+- Node 22/Vite/React/TypeScript frontend hosted on Vercel.
+- Python 3.12/FastAPI/Pydantic v2 backend hosted on Render.
 - Supabase Auth, PostgreSQL 16 with pgvector/full-text search, and Supabase Storage.
 - LangGraph orchestration with PostgreSQL checkpointing.
-- Gemini API for constrained structured generation and LangSmith for controlled tracing/evaluation.
-- Isolated sandbox infrastructure, if approved and implemented in a later phase, separated from the web/API service.
+- Gemini structured outputs and embeddings; optional LangSmith tracing/evaluation behind environment flags and redaction controls.
+- Modal sandbox primary, E2B alternate, isolated from the web/API service; local execution is development-only and production startup must reject it.
+- GitHub Actions for CI. Vercel and Render are planned deployment targets, not connected services.
 
 This topology is a plan only. No account, infrastructure, deployment, or provider integration is established by this specification.
 
@@ -228,7 +246,7 @@ This topology is a plan only. No account, infrastructure, deployment, or provide
 The v1.0 release is acceptable only when:
 
 1. Claimed skills and evidence-derived proficiency are separate in storage, API, and UI.
-2. Evidence is append-only, provenance-bearing, idempotent, and created only through the three permitted assessed activity types.
+2. Evidence is append-only, provenance-bearing, idempotent, and created only through eligible judged drills/quizzes, mocks, defense, or explicitly synced/confirmed LeetCode accepted submissions.
 3. Missing evidence yields “not yet assessed”; no default or fabricated user score is possible.
 4. Daily priorities are reproducible from versioned deterministic rules and include the actual inputs and rationale; unknown deadlines and skills remain unknown.
 5. Project-defense factual claims cite authorized repository evidence or explicitly abstain/label inference.
@@ -238,15 +256,18 @@ The v1.0 release is acceptable only when:
 9. Documentation accurately labels implemented, planned, simulated, and unverified behavior.
 10. Release and deployment claims are made only after the actual build, security checks, and deployment have been independently verified.
 
-## 19. Open questions
+## 19. Decisions and remaining owner actions
 
-These decisions must be settled before the relevant implementation phase; no value is assumed here.
+Defaults pinned by the master specification:
 
-1. Which canonical skill taxonomy and user-visible skill granularity should v1.0 use?
-2. What rubric dimensions, confidence policy, and deterministic aggregation formula define demonstrated proficiency?
-3. Which planning horizon, availability inputs, revision intervals, and priority weights should be used?
-4. Which GitHub authorization scopes and repository file types are necessary, and what are the index/transcript retention and deletion periods?
-5. What user consent and review policy is required for model-assisted assessment and LangSmith traces?
-6. Which sandbox technology and operational isolation model meet the safety requirements?
-7. Which cross-encoder and embedding models, if any, satisfy quality, privacy, cost, and latency constraints?
-8. Which production regions, backup/recovery targets, monitoring controls, and operational owners are required?
+- Skill categories: DSA, language, CS fundamentals, ML, web, tools, communication; claimed levels 0–5.
+- Proficiency: Beta prior α=β=2 and the score/confidence/decay formulas in §5.2 and `docs/MASTER_SPEC.md`.
+- Evidence weights: source type × difficulty × integrity, capped at 1.5; details are versioned in the master spec.
+- Revision: FSRS with desired retention 0.90, fuzzing off, and no optimization until there is sufficient real review data.
+- Planner: deterministic factor weights and a 120-minute default budget as defined in §8.
+- Repository access: fine-grained PAT restricted to selected repositories with Contents/Metadata read-only scopes and expiry of at most 90 days; never accept OAuth write scopes.
+- Embeddings: Gemini embedding model configured by environment, 768 dimensions; cross-encoder reranking remains off until measured.
+- Sandbox: Modal primary, E2B alternate; local execution disabled outside development.
+- Deployment region default: Singapore co-location for Render/Supabase unless residency requirements or measured latency justify another region.
+
+Before production activation, owner setup is required for Supabase, Gemini, GitHub repository access, sandbox provider, LangSmith (optional), Vercel, and Render. Retention periods, backup/recovery targets, and production operational ownership must be documented before storing real private repository or interview data. These are blockers, not assumed facts.

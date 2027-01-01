@@ -6,39 +6,70 @@
 
 ## What makes it different
 
-1. **Claimed vs. demonstrated proficiency:** self-reported skills stay distinct from demonstrated evidence. Demonstrated proficiency is derived from an immutable `skill_evidence` event log, written only by coding drills, mock interviews, and project-defense sessions.
-2. **Placement intelligence orchestration:** a planned hierarchical `PlacementIntelligenceAgent` coordinates Career Intelligence, DSA Coach, Interviewer, Project Defense, Learning Planner, and Company Intelligence agents.
-3. **Grounded project defense:** planned answers must be supported by evidence from the user's real GitHub repositories rather than invented project claims.
-4. **Adaptive daily practice:** priorities are planned from evidenced weak skills, spaced revision, and user-provided recruitment deadlines.
+1. **Claimed vs. demonstrated proficiency:** self-reported skills stay separate from assessed evidence in the append-only `skill_evidence` ledger.
+2. **Placement intelligence orchestration:** a planned `PlacementIntelligenceAgent` coordinates Career Intelligence, DSA Coach, Interviewer, Project Defense, Learning Planner, and Company Intelligence.
+3. **Grounded project defense:** planned answers must cite authorized, real repository evidence or clearly abstain.
+4. **Adaptive practice:** deterministic daily priorities will use evidence-backed skill needs, revision state, and explicitly supplied deadlines.
 
 ## Planned v1.0 stack
 
-- **Frontend:** React, TypeScript, Tailwind CSS, shadcn/ui; planned hosting on Vercel
-- **Backend:** FastAPI, Python 3.12, Pydantic v2; planned hosting on Render
+- **Frontend:** Vite, React, TypeScript, Tailwind CSS v4, shadcn/ui; Node 22 LTS
+- **Backend:** FastAPI, Python 3.12, Pydantic v2, `uv`
 - **Orchestration:** LangGraph with PostgreSQL checkpointing
-- **Database and vectors:** PostgreSQL 16 with pgvector and full-text search; planned Supabase
-- **Auth and storage:** Supabase Auth and Supabase Storage
-- **LLM and evaluations:** Gemini API structured outputs and LangSmith
+- **Database/auth/storage:** Supabase PostgreSQL 16, pgvector, full-text search, Supabase Auth and Storage
+- **Models/evaluations:** Gemini structured outputs and embeddings; optional LangSmith
+- **Sandbox/hosting:** Modal primary with E2B alternate; planned Vercel frontend and Render backend
 
-These are specification choices, not deployed or verified integrations.
+These are selected technologies, not claims of connected accounts or deployed services.
 
 ## Repository structure
 
 ```text
 .
-├── backend/       # Placeholder for a later implementation phase
+├── .github/workflows/ci.yml
+├── AGENTS.md
+├── backend/
+│   ├── app/                 # FastAPI foundation and health endpoints
+│   └── tests/
 ├── docs/
+│   ├── BUILD_STATE.md       # Phase resume point and evidence log
 │   ├── DESIGN.md
+│   ├── MASTER_SPEC.md       # Supplied implementation contract
+│   ├── PERFORMANCE.md
 │   ├── ROADMAP.md
 │   └── SPEC.md
-├── evals/         # Placeholder for a later evaluation phase
-└── frontend/      # Placeholder for a later implementation phase
+├── evals/                   # Reserved for later evaluation phases
+├── frontend/
+│   ├── public/
+│   └── src/                 # Vite React app foundation and UI primitives
+└── supabase/
+    └── config.toml
 ```
+
+## Run locally
+
+Use Node 22 and Python 3.12 as pinned by the project.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+In another terminal:
+
+```powershell
+Set-Location backend
+uv sync --locked --all-groups
+uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
+```
+
+The API exposes `/health` and `/health/ready`. Readiness reports configured provider flags; false flags are expected until local services/credentials are configured. The frontend is an honest foundation placeholder; it does not display fixture user metrics.
 
 ## Phase status
 
-**Current phase: Phase 0 — specification and repository foundation.**
+**Current phase: Phase 1 — protocol and monorepo foundation.** Local lint, typecheck, unit-test, build, and API-health checks pass. The measured bundle baseline and unverified environments are recorded in [docs/PERFORMANCE.md](docs/PERFORMANCE.md) and [docs/BUILD_STATE.md](docs/BUILD_STATE.md).
 
-**Not built yet:** there is no application code, working agent, API, database schema or migration, frontend, evaluation harness, deployment, or connected external account. No user evidence, skills, target companies, or recruitment deadlines are included in this repository.
+**Not built yet:** database migrations, the evidence engine, daily planner, real authentication, onboarding, dashboard features, 3D landing experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. No user skills, scores, target companies, deadlines, screenshots, testimonials, or deployment claims are included.
 
-See [the v1.0 specification](docs/SPEC.md) and [the phased roadmap](docs/ROADMAP.md) for planned behavior and acceptance gates. Planned, simulated, and unverified behavior must remain clearly labeled as such.
+See the [v1.0 product spec](docs/SPEC.md), [visual identity](docs/DESIGN.md), and [phase roadmap](docs/ROADMAP.md). Planned, simulated, fixture, and unverified behavior must remain clearly labeled as such.

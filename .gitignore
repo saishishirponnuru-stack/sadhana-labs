@@ -8,6 +8,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.python-version
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -17,6 +18,9 @@ node_modules/
 dist/
 build/
 .vite/
+.vercel/
+.playwright/
+*.tsbuildinfo
 
 # Local tooling and generated output
 .DS_Store
@@ -26,3 +30,4 @@ coverage/
 .coverage
 htmlcov/
 .langgraph_api/
+supabase/.temp/
