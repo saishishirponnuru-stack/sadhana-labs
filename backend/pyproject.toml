@@ -4,9 +4,13 @@ version = "0.1.0"
 description = "Sadhana Labs API"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "asyncpg>=0.32.0",
   "fastapi[standard]>=0.115,<1",
+  "fsrs>=6,<7",
   "pydantic-settings>=2.6,<3",
+  "pyjwt[crypto]>=2.10,<3",
   "slowapi>=0.1.9,<1",
+  "sqlalchemy[asyncio]>=2.0,<3",
 ]
 
 [dependency-groups]

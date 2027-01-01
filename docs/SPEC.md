@@ -166,7 +166,7 @@ Approval is bound to the exact action, target, payload, and expiry; changes requ
 
 ## 13. Data model outline
 
-Conceptual entities (not implemented schema; detailed table contracts are in `docs/MASTER_SPEC.md`):
+Conceptual entities (the initial schema is implemented in `supabase/migrations/20270101000000_initial_schema.sql`; see `docs/BUILD_STATE.md` for verification status):
 
 - `profiles`, `target_roles`, and `companies`: owner-scoped profile, goals/deadlines, and selected company/JD context.
 - `skills` and `user_skills`: global taxonomy plus derived per-user claimed and demonstrated state.
@@ -184,9 +184,10 @@ All user-owned records are tenant scoped with RLS and API-level JWT-subject scop
 
 ## 14. API outline
 
-The planned API is versioned under `/api/v1` and authenticated through verified Supabase Auth JWTs, except public health endpoints. Schemas are Pydantic contracts; pagination is keyset-based (default 20, max 100), and evidence-writing requests use idempotency keys. The primary resource groups are:
+The API target is versioned under `/api/v1` and authenticated through verified Supabase Auth JWTs, except public health endpoints. Schemas are Pydantic contracts; pagination is keyset-based (default 20, max 100), and evidence-writing requests use idempotency keys. Phase 2 currently implements the skills catalog, claimed-vs-demonstrated read model, claimed-skill updates, evidence history, deterministic daily-plan read/regenerate/item state, and JWT/fixture identity dependencies. There is intentionally no general-purpose evidence write endpoint. The remaining resource groups are:
 
 - Health: `GET /health`, `GET /health/ready`.
+- Implemented Phase 2 routes: `GET /api/v1/skills`, `GET /api/v1/me/skills`, `PUT /api/v1/me/skills/claimed`, `GET /api/v1/me/skills/{id}/evidence`, `GET /api/v1/me/plan/today`, `POST /api/v1/me/plan/regenerate`, and `PATCH /api/v1/me/plan/items/{id}`.
 - Profile and goals: `GET/PATCH /me`, onboarding step, and target CRUD.
 - Skills and evidence: skill catalog, claimed skill update, derived skill view, and evidence history; no general-purpose evidence insertion endpoint.
 - Planning: today plan, deterministic regenerate, and item completion/skip tied to activity completion rules.

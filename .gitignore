@@ -31,3 +31,4 @@ coverage/
 htmlcov/
 .langgraph_api/
 supabase/.temp/
+supabase/.branches/

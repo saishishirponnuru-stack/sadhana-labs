@@ -10,10 +10,11 @@ max_rows = 1000
 [db]
 port = 54322
 shadow_port = 54320
-major_version = 16
+major_version = "17"
 
 [db.seed]
-enabled = false
+enabled = true
+sql_paths = ["./seed.sql"]
 
 [studio]
 enabled = false
@@ -26,6 +27,6 @@ additional_redirect_urls = ["http://localhost:5173/auth/callback"]
 enable_signup = true
 
 [auth.email]
-enable_signup = true
+enabled = true
 double_confirm_changes = true
 enable_confirmations = false

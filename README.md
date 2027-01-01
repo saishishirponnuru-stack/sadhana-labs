@@ -29,7 +29,7 @@ These are selected technologies, not claims of connected accounts or deployed se
 ├── .github/workflows/ci.yml
 ├── AGENTS.md
 ├── backend/
-│   ├── app/                 # FastAPI foundation and health endpoints
+│   ├── app/                 # FastAPI, evidence/planning logic, and typed APIs
 │   └── tests/
 ├── docs/
 │   ├── BUILD_STATE.md       # Phase resume point and evidence log
@@ -43,7 +43,10 @@ These are selected technologies, not claims of connected accounts or deployed se
 │   ├── public/
 │   └── src/                 # Vite React app foundation and UI primitives
 └── supabase/
-    └── config.toml
+    ├── migrations/          # Database schema and row-level security
+    ├── tests/               # pgTAP database checks
+    ├── config.toml
+    └── seed.sql             # Explicitly labeled local DEMO identity + taxonomy
 ```
 
 ## Run locally
@@ -64,12 +67,19 @@ uv sync --locked --all-groups
 uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
 ```
 
-The API exposes `/health` and `/health/ready`. Readiness reports configured provider flags; false flags are expected until local services/credentials are configured. The frontend is an honest foundation placeholder; it does not display fixture user metrics.
+Start the local database with the Supabase CLI, then apply migrations and the labeled local seed:
+
+```powershell
+npm exec --yes --package=supabase -- supabase start
+npm exec --yes --package=supabase -- supabase db reset
+```
+
+The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the local config uses 17 while PostgreSQL 16 remains the planned hosted target. Set `DATABASE_URL` in the local backend environment to the printed local PostgreSQL connection string. The API exposes health routes, skills and claims, evidence history, and deterministic daily-plan endpoints. Provider-backed workflows remain disabled until configured. The frontend remains a foundation placeholder and does not display fixture user metrics.
 
 ## Phase status
 
-**Current phase: Phase 1 — protocol and monorepo foundation.** Local lint, typecheck, unit-test, build, and API-health checks pass. The measured bundle baseline and unverified environments are recorded in [docs/PERFORMANCE.md](docs/PERFORMANCE.md) and [docs/BUILD_STATE.md](docs/BUILD_STATE.md).
+**Current phase: Phase 2 — database and evidence engine (verified; commit pending).** Backend lint, typecheck, unit tests, local migration reset, RLS tests, and fixture-auth API checks pass. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
 
-**Not built yet:** database migrations, the evidence engine, daily planner, real authentication, onboarding, dashboard features, 3D landing experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. No user skills, scores, target companies, deadlines, screenshots, testimonials, or deployment claims are included.
+**Not built yet:** full dashboard, onboarding UI, landing 3D experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The local seed contains no claimed skills, evidence events, target companies, deadlines, or scores. No screenshots, testimonials, or deployment claims are included.
 
 See the [v1.0 product spec](docs/SPEC.md), [visual identity](docs/DESIGN.md), and [phase roadmap](docs/ROADMAP.md). Planned, simulated, fixture, and unverified behavior must remain clearly labeled as such.
