@@ -5,6 +5,7 @@
 @source not "./pages/DrillsPage.tsx";
 @source not "./pages/ProjectsPage.tsx";
 @source not "./pages/RevisionPage.tsx";
+@source not "./pages/AgentPage.tsx";
 
 @custom-variant dark (&:is(.dark *));
 

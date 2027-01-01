@@ -101,5 +101,5 @@ The 512 MB backend target is RSS < 400 MB with one Uvicorn worker. Hot-path quer
 - Frontend build (`vite build`): `355ms`, 100 modules transformed.
 - `AgentPage` lazy route chunk: `6.59 kB` raw / `2.36 kB` gzip (within 80 KB budget).
 - `AuthRoutes` app shell chunk: `45.76 kB` raw / `15.82 kB` gzip (within 250 KB budget).
-- Global CSS: `45.74 kB` raw / `9.45 kB` gzip (slightly above the 45 KB target by 0.74 kB due to Tailwind utility classes; noted for Phase 12 tightening).
+- Global CSS: `44.98 kB` raw / `9.34 kB` gzip (back under the 45 KB target after adding `@source not "./pages/AgentPage.tsx";`).
 - Live LLM latency and LangSmith trace overhead: not measured (no `GEMINI_API_KEY` / `LANGCHAIN_API_KEY` configured; deterministic fallback active).

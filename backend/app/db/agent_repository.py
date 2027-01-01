@@ -134,6 +134,30 @@ class InMemoryAgentStore:
     def mark_executed(self, key: str) -> None:
         self.executed_idempotency_keys.add(key)
 
+    def dump_snapshot(self) -> dict[str, Any]:
+        """Serialize store state to JSON-safe dict for restart-survival testing/persistence."""
+        return {
+            "checkpoints": [s.model_dump(mode="json") for s in self.checkpoints.values()],
+            "runs": [r.model_dump(mode="json") for r in self.runs.values()],
+            "approvals": [a.model_dump(mode="json") for a in self.approvals.values()],
+            "executed_idempotency_keys": sorted(self.executed_idempotency_keys),
+        }
+
+    @classmethod
+    def from_snapshot(cls, snapshot: dict[str, Any]) -> InMemoryAgentStore:
+        store = cls()
+        for raw_cp in snapshot.get("checkpoints", []):
+            cp = AgentState.model_validate(raw_cp)
+            store.checkpoints[(cp.user_id, cp.thread_id)] = cp
+        for raw_run in snapshot.get("runs", []):
+            run = AgentRunRecord.model_validate(raw_run)
+            store.runs[run.id] = run
+        for raw_app in snapshot.get("approvals", []):
+            app_rec = ApprovalRecord.model_validate(raw_app)
+            store.approvals[app_rec.id] = app_rec
+        store.executed_idempotency_keys = set(snapshot.get("executed_idempotency_keys", []))
+        return store
+
 
 _DEFAULT_STORE = InMemoryAgentStore()
 
