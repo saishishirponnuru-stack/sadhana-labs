@@ -122,6 +122,81 @@ export interface LeetCodeImportResult {
   evidence_label: 'self-reported'
 }
 
+export interface ProviderReadiness {
+  status: string
+  app_env: string
+  providers: {
+    database: boolean
+    supabase_auth: boolean
+    gemini: boolean
+    sandbox: boolean
+    leetcode: boolean
+  }
+}
+
+export interface DrillProblem {
+  slug: string
+  title: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  tags: string[]
+}
+
+export interface DrillProblemDetail extends DrillProblem {
+  id: string
+  prompt_md: string
+  starter_code: Record<string, string>
+  visible_tests: { input: unknown; expected: unknown }[]
+}
+
+export interface DrillAttempt {
+  attempt_id: string
+  code: string
+  hints_used: number
+  solution_viewed: boolean
+}
+
+export interface DrillHint {
+  index: number
+  hint: string
+}
+
+export interface DrillSolution {
+  solution_md: string
+  integrity_note: string
+}
+
+export interface DrillExecution {
+  attempt_id: string
+  status: string
+  judged: boolean
+  passed: boolean
+  passed_count: number
+  total: number
+  output: string
+  duration_ms: number
+  cases: { passed: boolean; actual: string | null; error: string | null }[]
+  evidence_created: boolean
+  evidence_skills: string[]
+}
+
+export interface RevisionCard {
+  id: string
+  problem_id: string | null
+  skill_id: string | null
+  due_at: string
+  problem_slug: string | null
+  problem_title: string | null
+  difficulty: string | null
+  skill_name: string | null
+}
+
+export interface RevisionReview {
+  card_id: string
+  rating: 'Again' | 'Hard' | 'Good' | 'Easy'
+  reviewed_at: string
+  due_at: string
+}
+
 interface APIErrorBody {
   code?: string
   message?: string
@@ -232,4 +307,49 @@ export const api = {
       '/api/v1/leetcode/disconnect',
       { method: 'DELETE' },
     ),
+  getProviderReadiness: () => request<ProviderReadiness>('/health/ready'),
+  listDrills: () => request<DrillProblem[]>('/api/v1/drills'),
+  getDrill: (slug: string) =>
+    request<DrillProblemDetail>(`/api/v1/drills/${encodeURIComponent(slug)}`),
+  startDrill: (slug: string) =>
+    request<DrillAttempt>(`/api/v1/drills/${encodeURIComponent(slug)}/start`, {
+      method: 'POST',
+    }),
+  runDrill: (slug: string, value: { attempt_id: string; code: string }) =>
+    request<DrillExecution>(`/api/v1/drills/${encodeURIComponent(slug)}/run`, {
+      method: 'POST',
+      ...jsonBody(value),
+    }),
+  submitDrill: (
+    slug: string,
+    value: {
+      attempt_id: string
+      code: string
+      timed: boolean
+      complexity_claim: string
+      explanation: string
+    },
+    idempotencyKey: string,
+  ) =>
+    request<DrillExecution>(`/api/v1/drills/${encodeURIComponent(slug)}/submit`, {
+      method: 'POST',
+      ...jsonBody(value),
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+  getDrillHint: (slug: string, attemptId: string) =>
+    request<DrillHint>(`/api/v1/drills/${encodeURIComponent(slug)}/hint`, {
+      method: 'POST',
+      ...jsonBody({ attempt_id: attemptId }),
+    }),
+  getDrillSolution: (slug: string, attemptId: string) =>
+    request<DrillSolution>(`/api/v1/drills/${encodeURIComponent(slug)}/solution`, {
+      method: 'POST',
+      ...jsonBody({ attempt_id: attemptId }),
+    }),
+  listDueRevisions: () => request<RevisionCard[]>('/api/v1/revision/due'),
+  reviewRevision: (cardId: string, rating: RevisionReview['rating']) =>
+    request<RevisionReview>(`/api/v1/revision/${cardId}/review`, {
+      method: 'POST',
+      ...jsonBody({ rating }),
+    }),
 }

@@ -1,0 +1,12 @@
+@import "tailwindcss/utilities.css";
+
+@source "./DrillsPage.tsx";
+@source "./RevisionPage.tsx";
+
+@theme inline {
+  --color-charcoal: #191c19;
+  --color-cream: #f3efdf;
+  --color-signal: #b7f36b;
+  --font-display: "Arial Narrow", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}

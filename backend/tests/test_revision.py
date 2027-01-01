@@ -27,6 +27,13 @@ def test_fsrs_rating_changes_the_due_schedule() -> None:
     assert again.due_at < good.due_at
 
 
+def test_empty_persisted_card_state_is_treated_as_a_new_fsrs_card() -> None:
+    reviewed = schedule_review({}, "Good", reviewed_at=NOW)
+
+    assert reviewed.card_state
+    assert reviewed.due_at > NOW
+
+
 def test_rejects_naive_timestamps_and_invalid_saved_state() -> None:
     with pytest.raises(ValueError, match="timezone-aware"):
         schedule_review(None, "Good", reviewed_at=datetime(2026, 12, 1))

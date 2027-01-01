@@ -20,6 +20,7 @@ class FakePlanRepository:
         self.saved_plan: DailyPlan | None = None
         self.plan_id = uuid4()
         self.due_revisions: list[dict[str, Any]] = []
+        self.frontier_drill: dict[str, Any] | None = None
         self.update_result: tuple[dict[str, Any] | None, bool] = (None, False)
 
     async def get_daily_plan(
@@ -54,6 +55,9 @@ class FakePlanRepository:
 
     async def list_due_revisions(self, user_id: UUID) -> list[dict[str, Any]]:
         return self.due_revisions
+
+    async def get_frontier_drill(self, user_id: UUID) -> dict[str, Any] | None:
+        return self.frontier_drill
 
     async def save_daily_plan(
         self,
@@ -105,16 +109,24 @@ def test_regeneration_uses_only_real_due_revision_cards() -> None:
             "due_at": datetime.now(UTC) - timedelta(minutes=5),
         }
     ]
+    repository.frontier_drill = {
+        "id": uuid4(),
+        "title": "Longest Rising Streak",
+        "difficulty": "easy",
+    }
     try:
         with _client(repository) as client:
             response = client.post("/api/v1/me/plan/regenerate")
 
         assert response.status_code == 200
         body = response.json()
-        assert len(body["items"]) == 1
+        assert len(body["items"]) == 2
         assert body["items"][0]["title"] == "Review Arrays and Hashing"
         assert body["items"][0]["kind"] == "revision"
-        assert body["total_minutes"] == 15
+        assert body["items"][1]["title"] == "Practice Longest Rising Streak"
+        assert body["items"][1]["kind"] == "drill"
+        assert body["items"][1]["rationale"].startswith("This authored drill")
+        assert body["total_minutes"] == 40
     finally:
         app.dependency_overrides.clear()
 

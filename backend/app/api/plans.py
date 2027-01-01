@@ -52,12 +52,14 @@ def _repository(
     return EvidenceRepository(session)
 
 
-def _notices(has_due_revisions: bool) -> list[str]:
+def _notices(has_due_revisions: bool, has_frontier_drill: bool) -> list[str]:
     notices: list[str] = []
     if not has_due_revisions:
         notices.append("No due revision cards are available.")
+    if not has_frontier_drill:
+        notices.append("No uncompleted authored DSA drills are available.")
     notices.append(
-        "DSA drills, LeetCode challenges, and mock/defense slots are omitted "
+        "LeetCode challenges, mock interviews, and project-defense slots are omitted "
         "until their real content sources are available."
     )
     return notices
@@ -76,7 +78,10 @@ async def get_today_plan(
             **existing,
             "budget_minutes": DEFAULT_BUDGET_MINUTES,
             "total_minutes": sum(item["est_minutes"] for item in items),
-            "notices": _notices(any(item["kind"] == "revision" for item in items)),
+            "notices": _notices(
+                any(item["kind"] == "revision" for item in items),
+                any(item["kind"] == "drill" for item in items),
+            ),
         }
     return {
         "id": None,
@@ -87,7 +92,7 @@ async def get_today_plan(
         "budget_minutes": DEFAULT_BUDGET_MINUTES,
         "total_minutes": 0,
         "items": [],
-        "notices": _notices(False),
+        "notices": _notices(False, False),
     }
 
 
@@ -110,6 +115,21 @@ async def regenerate_today_plan(
         )
         for item in due_revisions
     ]
+    frontier_drill = await repository.get_frontier_drill(user_id)
+    if frontier_drill is not None:
+        candidates.append(
+            PlanCandidate(
+                id=str(frontier_drill["id"]),
+                kind="drill",
+                title=f"Practice {frontier_drill['title']}",
+                est_minutes=25,
+                required_slot="frontier_drill",
+                rationale=(
+                    "This authored drill is available for practice; a judged pass "
+                    "can add skill evidence."
+                ),
+            )
+        )
     plan = build_daily_plan(candidates, budget_minutes=DEFAULT_BUDGET_MINUTES)
     await repository.save_daily_plan(user_id, today, plan)
     existing = await repository.get_daily_plan(user_id, today)
@@ -119,7 +139,7 @@ async def regenerate_today_plan(
         **existing,
         "budget_minutes": plan.budget_minutes,
         "total_minutes": plan.total_minutes,
-        "notices": _notices(bool(due_revisions)),
+        "notices": _notices(bool(due_revisions), frontier_drill is not None),
     }
 
 

@@ -38,6 +38,22 @@ export function AppShell() {
               className={({ isActive }) =>
                 `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
               }
+              to="/app/dsa"
+            >
+              DSA drills
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
+              }
+              to="/app/revision"
+            >
+              Revision
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
+              }
               to="/app/leetcode"
             >
               LeetCode

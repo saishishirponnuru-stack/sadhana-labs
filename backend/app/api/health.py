@@ -32,13 +32,7 @@ async def readiness() -> ReadinessResponse:
         settings.sandbox_provider == "modal"
         and settings.modal_token_id is not None
         and settings.modal_token_secret is not None
-    ) or (
-        settings.sandbox_provider == "e2b" and settings.e2b_api_key is not None
-    ) or (
-        settings.sandbox_provider == "local"
-        and settings.enable_local_execution
-        and settings.app_env == "development"
-    )
+    ) or (settings.sandbox_provider == "e2b" and settings.e2b_api_key is not None)
     return ReadinessResponse(
         status="ready",
         app_env=settings.app_env,

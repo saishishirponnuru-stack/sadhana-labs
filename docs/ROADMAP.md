@@ -1,6 +1,6 @@
 # Sadhana Labs Build Roadmap
 
-**Status:** Phases 0–5 are complete locally; Phase 6 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
+**Status:** Phases 0–6 are complete locally; Phase 7 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
 
 Every phase must be independently runnable, tested, documented, and committed. Fixtures are clearly labeled `DEMO` and may never appear as real user evidence or product results. The detailed implementation contract is `docs/MASTER_SPEC.md`; product, visual, and performance requirements are in `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/PERFORMANCE.md`.
 
@@ -80,13 +80,15 @@ Every phase must be independently runnable, tested, documented, and committed. F
 
 ## Phase 6 — DSA coach, sandbox, and revision
 
+**Status:** Complete locally. The authored bank, run/judge separation, evidence gate, and FSRS review flow pass local tests. Remote Modal/E2B execution remains disabled and unverified pending explicit provider configuration and independent isolation review.
+
 **Scope:** Add authored coding drills, judging, a Socratic hint ladder, isolated code execution, and FSRS review queue.
 
-**Deliverables:** At least 30 original Python problems, CodeMirror 6, run/submit distinction, Modal provider with E2B alternate and disabled/local dev modes, verdict parser, quota controls, revision flow.
+**Deliverables:** 50 original Python problems, CodeMirror 6, run/submit distinction, Modal provider with E2B alternate and disabled mode, server-side verdict parser, quota controls, hint/solution integrity tracking, judged evidence, and revision flow.
 
-**Tests:** Judged run fixture; limits on source/time/CPU/memory/output; no network or secrets; provider error creates no evidence; local executor rejected outside development; hidden tests not returned; hint/solution integrity penalties; FSRS schedule and review log.
+**Tests:** Judged-run fixtures; source/time/CPU/memory/output bounds; no sandbox network or injected secrets; provider error creates no evidence; local executor remains unavailable; hidden tests are not returned; hint/solution integrity penalties; FSRS schedule and review log; plan completion requires a judged pass.
 
-**Exit gate:** Submission flows and provider failure modes pass adversarial tests; no live execution is enabled until isolation is independently reviewed.
+**Exit gate:** Local backend/frontend/database/E2E gates pass, and no live execution is enabled until provider configuration and isolation are independently reviewed. A missing provider does not fabricate a verdict or evidence.
 
 **Commit:** `feat: dsa drills with sandboxed judging and revision`
 

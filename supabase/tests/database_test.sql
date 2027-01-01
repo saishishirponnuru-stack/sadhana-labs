@@ -3,7 +3,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path = extensions, public;
 
-SELECT plan(21);
+SELECT plan(25);
 
 SET LOCAL ROLE service_role;
 
@@ -124,6 +124,52 @@ VALUES (
     'Test-only due revision.'
 );
 
+INSERT INTO public.drill_attempts (
+    id,
+    user_id,
+    problem_id,
+    code,
+    status,
+    judged,
+    execution_count,
+    finished_at
+)
+SELECT
+    '80000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000001',
+    problem.id,
+    'pass',
+    'passed',
+    false,
+    1,
+    now()
+FROM public.problems AS problem
+WHERE problem.slug = 'longest-rising-streak';
+
+INSERT INTO public.plan_items (
+    id,
+    user_id,
+    plan_id,
+    kind,
+    ref_id,
+    title,
+    est_minutes,
+    priority_score,
+    rationale
+)
+SELECT
+    '60000000-0000-4000-8000-000000000002',
+    '00000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000001',
+    'drill',
+    problem.id,
+    'DEMO pgTAP drill fixture',
+    25,
+    0.1,
+    'Test-only authored drill.'
+FROM public.problems AS problem
+WHERE problem.slug = 'longest-rising-streak';
+
 RESET ROLE;
 SELECT set_config(
     'request.jwt.claim.sub',
@@ -219,6 +265,14 @@ SELECT throws_ok(
     'A plan item can only be completed after its linked activity is completed.',
     'users cannot complete a plan item without its linked activity'
 );
+SELECT throws_ok(
+    $$UPDATE public.plan_items
+         SET status = 'completed', completed_at = now()
+       WHERE id = '60000000-0000-4000-8000-000000000002'$$,
+    '23514',
+    'A plan item can only be completed after its linked activity is completed.',
+    'visible-test success cannot complete a drill plan item without a judged pass'
+);
 
 RESET ROLE;
 SET LOCAL ROLE service_role;
@@ -310,6 +364,31 @@ SELECT ok(
 SELECT ok(
     to_regclass('public.sync_jobs_user_kind_created_idx') IS NOT NULL,
     'per-user sync-job history is indexed by kind and creation time'
+);
+SELECT ok(
+    (SELECT count(*) >= 30
+       FROM public.problems
+      WHERE source = 'authored'),
+    'the authored DSA bank contains at least 30 problems'
+);
+SELECT ok(
+    NOT EXISTS (
+        SELECT 1
+        FROM public.problems
+        WHERE source = 'authored'
+          AND (
+              jsonb_array_length(tests -> 'visible') = 0
+              OR jsonb_array_length(tests -> 'hidden') = 0
+              OR jsonb_array_length(hints) = 0
+              OR length(trim(solution_md)) = 0
+          )
+    ),
+    'every authored problem has visible and hidden tests, hints, and a solution'
+);
+SELECT ok(
+    NOT has_column_privilege('authenticated', 'public.problems', 'hints', 'SELECT')
+      AND NOT has_column_privilege('authenticated', 'public.problems', 'solution_md', 'SELECT'),
+    'authenticated clients cannot directly read hints or solutions'
 );
 
 SELECT * FROM finish();

@@ -14,6 +14,11 @@ const DashboardPage = lazy(() =>
     default: module.DashboardPage,
   })),
 )
+const DrillsPage = lazy(() =>
+  import('./pages/DrillsPage').then((module) => ({
+    default: module.DrillsPage,
+  })),
+)
 const LoginPage = lazy(() =>
   import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })),
 )
@@ -25,6 +30,11 @@ const LeetCodePage = lazy(() =>
 const OnboardingPage = lazy(() =>
   import('./pages/OnboardingPage').then((module) => ({
     default: module.OnboardingPage,
+  })),
+)
+const RevisionPage = lazy(() =>
+  import('./pages/RevisionPage').then((module) => ({
+    default: module.RevisionPage,
   })),
 )
 const SettingsPage = lazy(() =>
@@ -82,6 +92,9 @@ export default function AuthRoutes() {
               }
             >
               <Route element={<DashboardPage />} path="/app" />
+              <Route element={<DrillsPage />} path="/app/dsa" />
+              <Route element={<DrillsPage />} path="/app/dsa/:slug" />
+              <Route element={<RevisionPage />} path="/app/revision" />
               <Route element={<LeetCodePage />} path="/app/leetcode" />
               <Route element={<SettingsPage />} path="/app/settings" />
             </Route>

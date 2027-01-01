@@ -43,8 +43,8 @@ These are selected technologies, not claims of connected accounts or deployed se
 ├── evals/                   # Reserved for later evaluation phases
 ├── frontend/
 │   ├── public/
-│   ├── e2e/                 # Mocked Playwright auth/onboarding flow
-│   └── src/                 # Practice Loop landing, auth, onboarding, app shell
+│   ├── e2e/                 # Mocked Playwright user flows
+│   └── src/                 # Landing, auth, onboarding, drills, revision, app shell
 └── supabase/
     ├── migrations/          # Database schema and row-level security
     ├── tests/               # pgTAP database checks
@@ -81,8 +81,8 @@ The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the loca
 
 ## Phase status
 
-**Phases 0–5 are complete locally.** Phase 4 adds the Practice Loop landing prototype with an interactive desktop scene and complete static mobile, reduced-motion, and no-WebGL alternatives. Local desktop/mobile captures are [practice-loop-desktop.png](docs/screenshots/practice-loop-desktop.png) and [practice-loop-mobile.png](docs/screenshots/practice-loop-mobile.png). Phase 4 Lighthouse and frame-budget measurements are lab results, not field data. Phase 5 adds LeetCode metadata sync, explicit confirmation/import, daily challenge status, and a submission-based streak. The provider flag defaults off; its public GraphQL contract is undocumented and has not been live-verified, and a username does not establish account ownership. Manual/imported records remain explicitly self-reported. External Supabase providers are not configured.
+**Phases 0–6 are complete locally.** Phase 4 adds the Practice Loop landing prototype with an interactive desktop scene and complete static mobile, reduced-motion, and no-WebGL alternatives. Local desktop/mobile captures are [practice-loop-desktop.png](docs/screenshots/practice-loop-desktop.png) and [practice-loop-mobile.png](docs/screenshots/practice-loop-mobile.png). Phase 4 Lighthouse and frame-budget measurements are lab results, not field data. Phase 5 adds LeetCode metadata sync, explicit confirmation/import, daily challenge status, and a submission-based streak. The provider flag defaults off; its public GraphQL contract is undocumented and has not been live-verified, and a username does not establish account ownership. Manual/imported records remain explicitly self-reported. Phase 6 adds 50 authored Python drills, a CodeMirror workspace, separate visible runs and hidden-test judged submissions, integrity-aware evidence, and FSRS revision reviews. The local sandbox defaults to disabled; Modal/E2B execution is not live-configured or independently verified. External Supabase providers are not configured.
 
-**Not built yet:** full dashboard, GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The app does not invent activity, skills, streaks, approvals, targets, deadlines, or placement outcomes. LeetCode live sync is disabled by default and remains unverified against the external service. The screenshots are local prototype captures, not product or deployment claims.
+**Not built yet:** full dashboard, GitHub indexing/RAG, agent orchestration, mock interviews, project defense, company intelligence, deployed services, and production evaluations. The app does not invent activity, skills, streaks, approvals, targets, deadlines, or placement outcomes. LeetCode live sync and sandbox execution are disabled by default and remain unverified against external services. The screenshots are local prototype captures, not product or deployment claims.
 
 See the [v1.0 product spec](docs/SPEC.md), [visual identity](docs/DESIGN.md), and [phase roadmap](docs/ROADMAP.md). Planned, simulated, fixture, and unverified behavior must remain clearly labeled as such.

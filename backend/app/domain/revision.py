@@ -35,11 +35,7 @@ def schedule_review(
         raise ValueError("reviewed_at must be timezone-aware")
 
     try:
-        card = (
-            Card.from_dict(cast(CardDict, dict(card_state)))
-            if card_state is not None
-            else Card()
-        )
+        card = Card.from_dict(cast(CardDict, dict(card_state))) if card_state else Card()
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("card_state is not a valid FSRS card") from error
 

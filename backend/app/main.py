@@ -7,20 +7,24 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
-from slowapi.util import get_remote_address
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from app.api.drills import router as drills_router
 from app.api.health import router as health_router
 from app.api.leetcode import router as leetcode_router
 from app.api.plans import router as plans_router
 from app.api.profile import router as profile_router
+from app.api.revision import router as revision_router
 from app.api.skills import router as skills_router
-from app.core.config import assert_auth_configuration, get_settings
+from app.core.config import (
+    assert_auth_configuration,
+    assert_sandbox_configuration,
+    get_settings,
+)
 from app.core.errors import (
     APIError,
     api_error_handler,
@@ -29,17 +33,18 @@ from app.core.errors import (
     validation_error_handler,
 )
 from app.core.logging import configure_logging
+from app.core.ratelimit import limiter
 from app.db.session import close_database
 
 logger = logging.getLogger("sadhana.request")
 settings = get_settings()
-limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     assert_auth_configuration(settings)
+    assert_sandbox_configuration(settings)
     try:
         yield
     finally:
@@ -98,3 +103,5 @@ app.include_router(profile_router)
 app.include_router(skills_router)
 app.include_router(plans_router)
 app.include_router(leetcode_router)
+app.include_router(drills_router)
+app.include_router(revision_router)

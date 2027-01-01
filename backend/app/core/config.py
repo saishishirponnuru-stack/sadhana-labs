@@ -43,3 +43,14 @@ def get_settings() -> Settings:
 def assert_auth_configuration(settings: Settings) -> None:
     if settings.app_env == "production" and settings.auth_mode == "fixture":
         raise RuntimeError("Fixture authentication is forbidden in production.")
+
+
+def assert_sandbox_configuration(settings: Settings) -> None:
+    if settings.sandbox_provider != "local":
+        return
+    if settings.app_env == "production":
+        raise RuntimeError("Local sandbox execution is forbidden in production.")
+    if settings.app_env != "development" or not settings.enable_local_execution:
+        raise RuntimeError(
+            "Local sandbox execution requires development mode and ENABLE_LOCAL_EXECUTION=true."
+        )

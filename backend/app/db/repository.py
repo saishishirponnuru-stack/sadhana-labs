@@ -369,6 +369,36 @@ class EvidenceRepository:
         )
         return [dict(row) for row in result.mappings().all()]
 
+    async def get_frontier_drill(self, user_id: UUID) -> dict[str, Any] | None:
+        result = await self.session.execute(
+            text(
+                """
+                SELECT problem.id, problem.title, problem.difficulty
+                FROM public.problems AS problem
+                WHERE problem.source = 'authored'
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM public.drill_attempts AS attempt
+                      WHERE attempt.user_id = :user_id
+                        AND attempt.problem_id = problem.id
+                        AND attempt.status = 'passed'
+                        AND attempt.judged
+                  )
+                ORDER BY
+                    CASE problem.difficulty
+                        WHEN 'easy' THEN 1
+                        WHEN 'medium' THEN 2
+                        ELSE 3
+                    END,
+                    problem.slug
+                LIMIT 1
+                """
+            ),
+            {"user_id": user_id},
+        )
+        row = result.mappings().one_or_none()
+        return dict(row) if row is not None else None
+
     async def save_daily_plan(
         self,
         user_id: UUID,
@@ -469,6 +499,7 @@ class EvidenceRepository:
                             WHERE attempt.user_id = item.user_id
                               AND attempt.problem_id = item.ref_id
                               AND attempt.status = 'passed'
+                              AND attempt.judged
                               AND attempt.finished_at >= plan.created_at
                         )
                         WHEN item.kind IN ('mock', 'defense') THEN EXISTS (

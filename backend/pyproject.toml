@@ -5,9 +5,11 @@ description = "Sadhana Labs API"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "asyncpg>=0.32.0",
+  "e2b>=2.68,<3",
   "fastapi[standard]>=0.115,<1",
   "fsrs>=6,<7",
   "httpx>=0.27,<1",
+  "modal>=1,<2",
   "pydantic-settings>=2.6,<3",
   "pyjwt[crypto]>=2.10,<3",
   "slowapi>=0.1.9,<1",

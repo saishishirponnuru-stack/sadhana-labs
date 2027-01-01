@@ -1,8 +1,8 @@
 # Build State
 
-**Current phase:** Phase 6 — DSA coach, sandbox, and revision
-**Status:** Phases 0–5 are complete and committed locally. Phase 6 is next; implementation has not started.
-**Resume point:** Read the Phase 6 section of `docs/MASTER_SPEC.md`, write its exact file plan here, then implement the DSA coach, sandbox, and revision slice.
+**Current phase:** Phase 7 — GitHub indexing and hybrid RAG
+**Status:** Phases 0–6 are complete locally. Phase 6 passed its local gates; its implementation and documentation commits are being recorded locally.
+**Resume point:** Begin Phase 7 from `docs/MASTER_SPEC.md` §11 and the Phase 7 section below. Keep GitHub access read-only and opt-in; do not index a real repository without explicit authorization. Commit with `feat: github indexing and hybrid rag`.
 
 ## Baseline
 
@@ -18,7 +18,7 @@
 - [x] Phase 3 — Auth, onboarding, dashboard shell
 - [x] Phase 4 — 3D landing prototype (hard gate passed locally)
 - [x] Phase 5 — LeetCode connect and sync (all local gates pass; committed locally)
-- [ ] Phase 6 — DSA coach, sandbox, and revision
+- [x] Phase 6 — DSA coach, sandbox, and revision (local gates pass; remote execution remains disabled)
 - [ ] Phase 7 — GitHub indexing and hybrid RAG
 - [ ] Phase 8 — PlacementIntelligenceAgent
 - [ ] Phase 9 — Mocks and project defense
@@ -231,6 +231,53 @@ The existing first migration already defines account/submission metadata, RLS re
 
 The queued job record is persisted before returning HTTP 202; execution uses a FastAPI background task, not a durable external worker. A stale queued/running job is marked failed when a later retry is attempted after five minutes. Public response bodies are streamed with a 1 MB cap; metadata imports are capped at 100 rows. The live provider contract was not exercised.
 
+## Phase 6 exact file plan
+
+Create or update only these files for authored DSA drills, isolated judging, hints, and spaced revision:
+
+- `README.md`
+- `docs/BUILD_STATE.md`
+- `docs/PERFORMANCE.md`
+- `docs/ROADMAP.md`
+- `docs/SPEC.md`
+- `backend/pyproject.toml`
+- `backend/uv.lock`
+- `backend/app/api/drills.py`
+- `backend/app/api/health.py`
+- `backend/app/api/revision.py`
+- `backend/app/core/config.py`
+- `backend/app/core/ratelimit.py`
+- `backend/app/db/drill_repository.py`
+- `backend/app/db/repository.py`
+- `backend/app/domain/drill.py`
+- `backend/app/domain/revision.py`
+- `backend/app/api/plans.py`
+- `backend/app/main.py`
+- `backend/app/providers/sandbox.py`
+- `backend/tests/test_api_drills.py`
+- `backend/tests/test_api_revision.py`
+- `backend/tests/test_drill.py`
+- `backend/tests/test_health.py`
+- `backend/tests/test_api_plans.py`
+- `backend/tests/test_sandbox_provider.py`
+- `supabase/migrations/20270101000003_dsa_drills.sql`
+- `supabase/seed.sql`
+- `supabase/tests/database_test.sql`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `frontend/src/AuthRoutes.tsx`
+- `frontend/src/components/AppShell.tsx`
+- `frontend/src/components/CodeEditor.tsx`
+- `frontend/src/lib/api.ts`
+- `frontend/src/pages/DrillsPage.tsx`
+- `frontend/src/pages/RevisionPage.tsx`
+- `frontend/src/pages/PracticeTools.css`
+- `frontend/e2e/drills.spec.ts`
+
+The existing schema already contains authored-problem, attempt, revision-card, and review tables plus an FSRS scheduler. This phase adds a 50-problem authored Python bank, a shared Modal/E2B provider contract with bounded execution, explicit run-vs-submit behavior, and server-side evidence creation only after a fully passed judged submission. Local execution stays unavailable; no code runs in the API process. Fixture sandbox execution is test-only. Hidden cases, provider output, and evidence provenance are not exposed as client-controlled values. `PracticeTools.css` is split from the initial stylesheet because CodeMirror and the new tools would otherwise exceed the initial CSS budget.
+
+The full Phase 6 gate passed locally: Ruff, mypy, 63 backend tests, frontend lint/typecheck/unit/build, 10 Playwright tests, and 25 pgTAP assertions. A real local PostgreSQL transaction exercised start/reserve, judged evidence, idempotency replay, and FSRS review, then rolled back. The default local sandbox remains disabled; Modal/E2B adapters are opt-in and were not live-tested. Browser frame tests are run serially to avoid machine contention affecting the measured p95 frame time.
+
 ## Decisions log
 
 - The supplied master specification supersedes the earlier Phase-0-only implementation scope. Preserve the existing Phase 0 commit; do not amend it.
@@ -252,6 +299,7 @@ The queued job record is persisted before returning HTTP 202; execution uses a F
 - Add `backend/tests/test_security.py` to cover the local-only fixture identity guard and production boot prohibition.
 - Phase 4 required two planned-file additions: a lean R3F root and React/3D chunk split were needed after the first lazy chunk measured 933,690 B raw; the final largest raw chunk is 467,345 B. Separate landing motion/controller modules prevent static mobile and dashboard routes from downloading GSAP, Lenis, or Three.
 - Phase 5 uses FastAPI background processing only after the queued job transaction commits; persisted job state is not a durable task queue and requires a later sync attempt to recover stale jobs. Sync remains disabled by default because LeetCode's public GraphQL contract is undocumented and unverified.
+- Phase 6 keeps `SANDBOX_PROVIDER=disabled` as the local default. Modal and E2B adapters are opt-in and receive no secrets, network, host mounts, or production data; local execution is intentionally not implemented because no safe host-side isolation boundary is available for this workspace.
 
 ## Phase log
 
@@ -263,12 +311,15 @@ The queued job record is persisted before returning HTTP 202; execution uses a F
 | 3 | Complete locally | Backend lock/Ruff/mypy/pytest (31 passed); frontend lint/typecheck/unit (1 passed)/build; mocked Playwright onboarding (1 passed, including reload/resume, keyboard focus, and claim/evidence distinction); `supabase db reset` + 16 pgTAP checks; local PostgreSQL profile/target API integration | Landing JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli; largest auth route 43,715 B raw / 13,669 B Brotli. Lighthouse and field data not measured. | `df3b53a` | Supabase providers are not configured; no external auth claim |
 | 4 | Complete locally; hard gate passed | Frontend lint/typecheck/build, Vitest (1 passed), Playwright (8 passed, including desktop/mobile frame profiles, scroll long-task, keyboard, 360px, reduced-motion, coarse-pointer, and actual no-WebGL fallback); backend Ruff/mypy/pytest (31 passed) | Mobile Lighthouse median 100 / LCP 1,513 ms / CLS 0 / TBT 0 ms / FCP 759 ms; desktop score 99 / LCP 478 ms / CLS 0.004 / TBT 106 ms / FCP 209 ms. Desktop WebGL 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps RAF, p95 16.7 ms, no WebGL. Initial JS 108,502 B Brotli; CSS 44,321 B raw; largest raw chunk 467,345 B. Full details and screenshots recorded. | `33ea5a6` (`feat: practice loop 3d landing`) | None for Phase 4; no physical-device or field metrics |
 | 5 | Complete locally | Backend Ruff/mypy, lock check, pytest (46 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (9 passed); local Supabase CLI 3.8.0 pgTAP (21 passed) | LeetCode route 10,839 B raw / 2,823 B Brotli; authenticated route shell 44,183 B / 13,803 B; CSS 44,986 B / 8,183 B. Route, shell, CSS, and per-chunk budgets pass. Phase 4 Lighthouse was not rerun because landing code did not change; provider is not live-verified. | `97b36df` (`feat: leetcode sync and daily challenge evidence`) | Set `LEETCODE_ENABLED=true` only after reviewing the undocumented provider; external auth/provider setup remains unconfigured |
+| 6 | Local gates pass; commit in progress | Backend Ruff, `uv run --locked mypy app`, pytest (63 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (10 passed serially); local Supabase pgTAP (25 passed); rolled-back PostgreSQL workflow integration | Desktop Practice Loop recheck: 59.9 fps, p95 16.7 ms, 6 calls, 17,136 triangles. Mobile static fallback: 59.9 fps, p95 16.8 ms, no WebGL. CSS 44,986 B raw / 8,183 B Brotli; DSA route 11,870 B raw / 3,590 B Brotli; lazy editor 474,670 B raw / 157,930 B Brotli; lazy practice CSS 11,210 B raw / 2,870 B Brotli. Lighthouse not rerun; Phase 4 lab results remain latest. | Pending | No sandbox provider credentials; live Modal/E2B execution and production isolation remain unverified |
 
 ## Owner actions needed
 
 To enable account-backed auth, configure a Supabase project, set frontend `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, set backend `SUPABASE_URL` and `AUTH_MODE=jwt`, and enable Email, Google, and GitHub providers plus the `/auth/callback` redirect. Until then, the non-production local `DEMO` path is the only verified auth flow. No external account or deployment is configured.
 
 LeetCode sync remains off by default. To opt in, set backend `LEETCODE_ENABLED=true` after reviewing the undocumented public GraphQL contract; a username is not proof of account ownership. Manual imports and explicit confirmations remain available without this flag.
+
+Sandbox execution is disabled by default (`SANDBOX_PROVIDER=disabled`). To test a remote provider, configure either `SANDBOX_PROVIDER=modal` with `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, or `SANDBOX_PROVIDER=e2b` with `E2B_API_KEY`. No provider credentials are configured or committed. Do not enable a provider in production until its isolation and operational limits have been independently reviewed; local host execution is intentionally unavailable.
 
 ## Known failures and exact next step
 
@@ -298,4 +349,8 @@ LeetCode sync remains off by default. To opt in, set backend `LEETCODE_ENABLED=t
 - Phase 5's initial LeetCode browser test used ambiguous text/label locators; selectors were narrowed to accessible role/name queries and the full 9-test E2E suite passes. An initial Ruff pass found three overlong test lines; they were formatted and the final Ruff check passes.
 - Phase 5 local gate: backend lock/Ruff/mypy/pytest (46 passed), frontend lint/typecheck/Vitest/build, full Playwright 9/9, and local pgTAP 21/21 pass. The direct `supabase` executable is not on PATH; `npx --yes supabase` 3.8.0 ran tests against the local Sadhana Labs stack at 127.0.0.1:54322. No remote database or public LeetCode request was used.
 - The browser suite rewrites the committed Phase 4 desktop screenshot as a test artifact; that file was restored byte-for-byte from the committed Phase 4 version and is not part of Phase 5.
-- Phase 5 implementation commit: `97b36dfb1cdacd0672052a7cd40722279336dbc9` (`feat: leetcode sync and daily challenge evidence`). It remains local; repository guidance prohibits publishing source. Phase 6 is the next active phase.
+- Phase 5 implementation commit: `97b36dfb1cdacd0672052a7cd40722279336dbc9` (`feat: leetcode sync and daily challenge evidence`). It remains local; repository guidance prohibits publishing source. Phase 6 is complete locally; Phase 7 is next.
+- Phase 6's full Playwright run initially executed with eight workers; all functional/mobile tests passed, while the desktop frame p95 measured 33.3 ms under contention. The same test passed isolated and the full serial suite passed 10/10 (desktop p95 16.7 ms), so serial execution is the recorded measurement protocol; no landing code changed.
+- Phase 6 validation: backend Ruff, locked mypy, and pytest (63/63); frontend lint/typecheck/Vitest/build; Playwright (10/10 serial); local pgTAP (25/25); and a rolled-back local database workflow check passed. The desktop/mobile screenshots touched by Playwright were restored to the committed Phase 4 captures.
+- The database seed now contains 50 original authored Python exercises with visible and hidden tests, hints, and solution writeups. Only fully passed judged submissions can append evidence; visible runs and provider errors cannot. Revision reviews persist FSRS state and review history.
+- Phase 6 implementation commit: pending local commit (`feat: dsa drills with sandboxed judging and revision`). The next independent phase is GitHub indexing and hybrid RAG; require explicit repository authorization before indexing.
