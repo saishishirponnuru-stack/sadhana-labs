@@ -1,6 +1,6 @@
 # Sadhana Labs Build Roadmap
 
-**Status:** Phases 0–4 are complete locally; Phase 5 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
+**Status:** Phases 0–5 are complete locally; Phase 6 is next. Later phases are planned. Verified status and evidence live in `docs/BUILD_STATE.md`.
 
 Every phase must be independently runnable, tested, documented, and committed. Fixtures are clearly labeled `DEMO` and may never appear as real user evidence or product results. The detailed implementation contract is `docs/MASTER_SPEC.md`; product, visual, and performance requirements are in `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/PERFORMANCE.md`.
 
@@ -66,13 +66,15 @@ Every phase must be independently runnable, tested, documented, and committed. F
 
 ## Phase 5 — LeetCode connect and sync
 
-**Scope:** Add optional defensive public metadata sync, explicit manual confirmation/import, daily challenge status, and evidence derivation. No passwords, session cookies, auto-submit, statements, editorials, or solution scraping.
+**Status:** Complete locally. The provider contract remains undocumented and unverified; sync remains off by default.
 
-**Deliverables:** Provider interface with public/manual/fixture adapters, kill switch, sync state/cache/backoff/deduplication, accepted-submission evidence, daily challenge UI and honest degraded states.
+**Scope:** Add optional defensive public metadata sync, explicit manual confirmation/import, daily challenge status, submission-derived streaks, and evidence derivation. No passwords, session cookies, auto-submit, statements, editorials, or solution scraping. The public GraphQL endpoint is undocumented; `LEETCODE_ENABLED` remains false by default and a username does not prove account ownership.
 
-**Tests:** Sanitized contract fixtures; duplicate accepted-submission handling; timeouts/schema/HTML/provider errors create no evidence; stale/manual/disconnected states; rate limits and authorization; no credential/cookie fields or copied LeetCode content.
+**Deliverables:** Bounded public metadata adapter, explicit manual JSON/CSV import, kill switch, persisted sync-job/status records, five-minute daily challenge cache for connected accounts, 60-second per-user sync cooldown, stale-job recovery on retry, duplicate suppression, append-only accepted-submission evidence, timezone-based streak, daily challenge confirmation UI, onboarding connection step, and honest disabled/stale/degraded states. The app never asks for credentials or stores statement/editorial/solution content.
 
-**Exit gate:** Core product remains usable with LeetCode disabled or unavailable; only validated accepted submissions and explicit confirmations can produce their lower-weight, labeled evidence.
+**Tests:** Sanitized HTTP contract fixtures; duplicate accepted-submission handling; timeouts/schema/HTML/provider errors create no evidence; disabled/stale/manual/disconnected states; cooldown and authorization; database RLS/privilege checks; repeat weight and timezone streak; no credential/cookie fields or copied LeetCode content.
+
+**Exit gate:** Core product remains usable with LeetCode disabled or unavailable; only validated provider-reported accepted metadata and explicit confirmations can produce labeled evidence. Local tests do not claim the undocumented endpoint is live or account ownership verified.
 
 **Commit:** `feat: leetcode sync and daily challenge evidence`
 

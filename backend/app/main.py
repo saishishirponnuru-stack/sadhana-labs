@@ -16,6 +16,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.health import router as health_router
+from app.api.leetcode import router as leetcode_router
 from app.api.plans import router as plans_router
 from app.api.profile import router as profile_router
 from app.api.skills import router as skills_router
@@ -96,3 +97,4 @@ app.include_router(health_router)
 app.include_router(profile_router)
 app.include_router(skills_router)
 app.include_router(plans_router)
+app.include_router(leetcode_router)

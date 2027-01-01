@@ -1,8 +1,8 @@
 # Build State
 
 **Current phase:** Phase 5 — LeetCode connect + sync
-**Status:** Phase 4 complete; Phase 5 implementation starting. Phases 0–4 are complete locally.
-**Resume point:** Implement Phase 5’s provider adapter and connect/sync/daily/confirm/import/disconnect flows, keeping fixture data explicitly labeled. Run all Phase 5 gates, then commit `feat: leetcode sync and daily challenge evidence`.
+**Status:** Phase 5 implementation and gates complete locally; phase commit pending. Phases 0–5 are complete locally.
+**Resume point:** Commit Phase 5 as `feat: leetcode sync and daily challenge evidence`, record its hash, then begin Phase 6.
 
 ## Baseline
 
@@ -17,7 +17,7 @@
 - [x] Phase 2 — Database and evidence engine
 - [x] Phase 3 — Auth, onboarding, dashboard shell
 - [x] Phase 4 — 3D landing prototype (hard gate passed locally)
-- [ ] Phase 5 — LeetCode connect and sync (in progress)
+- [x] Phase 5 — LeetCode connect and sync (all local gates pass; commit pending)
 - [ ] Phase 6 — DSA coach, sandbox, and revision
 - [ ] Phase 7 — GitHub indexing and hybrid RAG
 - [ ] Phase 8 — PlacementIntelligenceAgent
@@ -195,6 +195,42 @@ Create or update only these files for the Practice Loop prototype and hard gate:
 
 Additions to the initial plan: `App.test.tsx` covers the new lazy landing behavior and static-state controls; the two motion files keep GSAP/Lenis out of the initial static/mobile route; `phase4-lighthouse-lab.json` preserves the measured lab values. `vite.config.ts` adds explicit shared chunk boundaries after the first build pulled Three into mobile; `PracticeLoopCanvas.tsx` uses an explicit R3F root/catalog to keep each raw chunk under 500 KB. `three` is held at 0.159.0, the minimum version accepted by the selected R3F peer range, to keep Three core below that cap. Screenshots are captured from the local rendered page only. Existing app/dashboard routes remain untouched except for preserving the public landing route; no dashboard visual build-out was added.
 
+## Phase 5 exact file plan
+
+Create or update only these files for LeetCode metadata sync, manual confirmation/import, daily challenge, streak, and degradation behavior:
+
+- `README.md`
+- `docs/BUILD_STATE.md`
+- `docs/PERFORMANCE.md`
+- `docs/ROADMAP.md`
+- `docs/SPEC.md`
+- `backend/app/api/leetcode.py`
+- `backend/app/db/repository.py`
+- `backend/app/db/session.py`
+- `backend/app/domain/leetcode.py`
+- `backend/app/main.py`
+- `backend/app/providers/__init__.py`
+- `backend/app/providers/leetcode.py`
+- `backend/pyproject.toml`
+- `backend/uv.lock`
+- `backend/tests/test_leetcode.py`
+- `backend/tests/test_api_leetcode.py`
+- `supabase/migrations/20270101000002_leetcode_sync.sql`
+- `supabase/seed.sql`
+- `supabase/tests/database_test.sql`
+- `frontend/src/lib/api.ts`
+- `frontend/src/components/AppShell.tsx`
+- `frontend/src/AuthRoutes.tsx`
+- `frontend/src/pages/OnboardingPage.tsx`
+- `frontend/src/pages/DashboardPage.tsx`
+- `frontend/src/pages/LeetCodePage.tsx`
+- `frontend/e2e/auth-onboarding.spec.ts`
+- `frontend/e2e/leetcode.spec.ts`
+
+The existing first migration already defines account/submission metadata, RLS read policies, and sync-job storage. Phase 5 keeps direct client writes to submissions, evidence, and jobs forbidden; trusted API writes bind every query to the verified JWT subject. A general DSA evidence skill and indexes support the integration without storing credentials. The public GraphQL adapter is opt-in (`LEETCODE_ENABLED=false` by default), requests metadata only, uses bounded timeouts, and is treated as an undocumented/unverified external contract. Manual/imported records require explicit confirmation and are labeled lower-weight self-reported evidence. Fixture provider responses are test-only and visibly labeled; no fixture is used as actual user data.
+
+The queued job record is persisted before returning HTTP 202; execution uses a FastAPI background task, not a durable external worker. A stale queued/running job is marked failed when a later retry is attempted after five minutes. Public response bodies are streamed with a 1 MB cap; metadata imports are capped at 100 rows. The live provider contract was not exercised.
+
 ## Decisions log
 
 - The supplied master specification supersedes the earlier Phase-0-only implementation scope. Preserve the existing Phase 0 commit; do not amend it.
@@ -215,6 +251,7 @@ Additions to the initial plan: `App.test.tsx` covers the new lazy landing behavi
 - Add `frontend/src/App.test.tsx` and `frontend/src/test-setup.ts` to the plan because the Phase 1 build gate requires a runnable frontend test command, not only lint/typecheck/build.
 - Add `backend/tests/test_security.py` to cover the local-only fixture identity guard and production boot prohibition.
 - Phase 4 required two planned-file additions: a lean R3F root and React/3D chunk split were needed after the first lazy chunk measured 933,690 B raw; the final largest raw chunk is 467,345 B. Separate landing motion/controller modules prevent static mobile and dashboard routes from downloading GSAP, Lenis, or Three.
+- Phase 5 uses FastAPI background processing only after the queued job transaction commits; persisted job state is not a durable task queue and requires a later sync attempt to recover stale jobs. Sync remains disabled by default because LeetCode's public GraphQL contract is undocumented and unverified.
 
 ## Phase log
 
@@ -225,10 +262,13 @@ Additions to the initial plan: `App.test.tsx` covers the new lazy landing behavi
 | 2 | Complete | `uv lock --check`, Ruff, mypy, pytest (28 passed); `supabase db reset`; pgTAP (16 passed); fixture-auth API integration including plan persistence and completion guard | Local PG17.12 plans: evidence index scan 0.093 ms; due-revision index scan 0.039 ms; chunk user-scope index scan 0.070 ms. Empty seeded tables; not a production performance result. | `76e248d` | CLI local PostgreSQL 16 unsupported; tested on 17.12 |
 | 3 | Complete locally | Backend lock/Ruff/mypy/pytest (31 passed); frontend lint/typecheck/unit (1 passed)/build; mocked Playwright onboarding (1 passed, including reload/resume, keyboard focus, and claim/evidence distinction); `supabase db reset` + 16 pgTAP checks; local PostgreSQL profile/target API integration | Landing JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli; largest auth route 43,715 B raw / 13,669 B Brotli. Lighthouse and field data not measured. | `df3b53a` | Supabase providers are not configured; no external auth claim |
 | 4 | Complete locally; hard gate passed | Frontend lint/typecheck/build, Vitest (1 passed), Playwright (8 passed, including desktop/mobile frame profiles, scroll long-task, keyboard, 360px, reduced-motion, coarse-pointer, and actual no-WebGL fallback); backend Ruff/mypy/pytest (31 passed) | Mobile Lighthouse median 100 / LCP 1,513 ms / CLS 0 / TBT 0 ms / FCP 759 ms; desktop score 99 / LCP 478 ms / CLS 0.004 / TBT 106 ms / FCP 209 ms. Desktop WebGL 59.9 fps, p95 16.7 ms, 6 draw calls, 17,136 triangles; mobile static fallback 59.9 fps RAF, p95 16.7 ms, no WebGL. Initial JS 108,502 B Brotli; CSS 44,321 B raw; largest raw chunk 467,345 B. Full details and screenshots recorded. | `33ea5a6` (`feat: practice loop 3d landing`) | None for Phase 4; no physical-device or field metrics |
+| 5 | Complete locally; commit pending | Backend Ruff/mypy, lock check, pytest (46 passed); frontend lint/typecheck/Vitest (1 passed)/production build; Playwright (9 passed); local Supabase CLI 3.8.0 pgTAP (21 passed) | LeetCode route 10,839 B raw / 2,823 B Brotli; authenticated route shell 44,183 B / 13,803 B; CSS 44,986 B / 8,183 B. Route, shell, CSS, and per-chunk budgets pass. Phase 4 Lighthouse was not rerun because landing code did not change; provider is not live-verified. | Pending `feat: leetcode sync and daily challenge evidence` | Set `LEETCODE_ENABLED=true` only after reviewing the undocumented provider; external auth/provider setup remains unconfigured |
 
 ## Owner actions needed
 
 To enable account-backed auth, configure a Supabase project, set frontend `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, set backend `SUPABASE_URL` and `AUTH_MODE=jwt`, and enable Email, Google, and GitHub providers plus the `/auth/callback` redirect. Until then, the non-production local `DEMO` path is the only verified auth flow. No external account or deployment is configured.
+
+LeetCode sync remains off by default. To opt in, set backend `LEETCODE_ENABLED=true` after reviewing the undocumented public GraphQL contract; a username is not proof of account ownership. Manual imports and explicit confirmations remain available without this flag.
 
 ## Known failures and exact next step
 
@@ -255,3 +295,6 @@ To enable account-backed auth, configure a Supabase project, set frontend `VITE_
 - The first Playwright pass reused a pre-existing production preview because the test config allows server reuse; the production build correctly omits the local DEMO button. Stopped the preview and reran the full suite against the configured Vite test server.
 - Phase 4 full local gate passed: frontend lint/typecheck/unit/build; Playwright 8/8; backend Ruff/mypy/pytest 31/31; Lighthouse, WebGL/mobile frame profiles, no-long-task scroll trace, and screenshots are recorded in `docs/PERFORMANCE.md`, `docs/performance/phase4-lighthouse-lab.json`, and `docs/screenshots/`.
 - Phase 4 implementation commit: `33ea5a6` (`feat: practice loop 3d landing`). It remains local; repository guidance prohibits publishing source to the configured remote. Phase 5 is the next active phase.
+- Phase 5's initial LeetCode browser test used ambiguous text/label locators; selectors were narrowed to accessible role/name queries and the full 9-test E2E suite passes. An initial Ruff pass found three overlong test lines; they were formatted and the final Ruff check passes.
+- Phase 5 local gate: backend lock/Ruff/mypy/pytest (46 passed), frontend lint/typecheck/Vitest/build, full Playwright 9/9, and local pgTAP 21/21 pass. The direct `supabase` executable is not on PATH; `npx --yes supabase` 3.8.0 ran tests against the local Sadhana Labs stack at 127.0.0.1:54322. No remote database or public LeetCode request was used.
+- The browser suite rewrites the committed Phase 4 desktop screenshot as a test artifact; that file was restored byte-for-byte from the committed Phase 4 version and is not part of Phase 5.

@@ -3,7 +3,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path = extensions, public;
 
-SELECT plan(16);
+SELECT plan(21);
 
 SET LOCAL ROLE service_role;
 
@@ -285,6 +285,31 @@ SELECT ok(
           AND cmd IN ('UPDATE', 'DELETE', 'ALL')
     ),
     'authenticated users have no evidence update or delete policy'
+);
+SELECT ok(
+    EXISTS (
+        SELECT 1 FROM public.skills WHERE slug = 'dsa-problem-solving' AND is_active
+    ),
+    'the LeetCode evidence destination exists in the global skill taxonomy'
+);
+SELECT ok(
+    NOT has_table_privilege('authenticated', 'public.leetcode_submissions', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.skill_evidence', 'INSERT'),
+    'authenticated clients cannot forge synced submissions or evidence rows'
+);
+SELECT ok(
+    NOT has_table_privilege('authenticated', 'public.sync_jobs', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.sync_jobs', 'UPDATE'),
+    'sync jobs can only be created and processed by the trusted API'
+);
+SELECT ok(
+    to_regclass('public.leetcode_submissions_user_slug_accepted_idx') IS NOT NULL
+      AND to_regclass('public.sync_jobs_one_active_leetcode_per_user_idx') IS NOT NULL,
+    'LeetCode lookups and one-active-job-per-user are indexed'
+);
+SELECT ok(
+    to_regclass('public.sync_jobs_user_kind_created_idx') IS NOT NULL,
+    'per-user sync-job history is indexed by kind and creation time'
 );
 
 SELECT * FROM finish();

@@ -23,6 +23,7 @@ export function OnboardingPage() {
   const [title, setTitle] = useState('')
   const [company, setCompany] = useState('')
   const [claims, setClaims] = useState<Record<string, number>>({})
+  const [leetcodeUsername, setLeetcodeUsername] = useState('')
   const [timezone, setTimezone] = useState('Asia/Kolkata')
   const [dailyBudget, setDailyBudget] = useState(120)
   const [error, setError] = useState('')
@@ -106,6 +107,21 @@ export function OnboardingPage() {
       await advance('leetcode')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not save skill claims.')
+      setPending(false)
+    }
+  }
+
+  async function saveLeetCodeAndContinue() {
+    setPending(true)
+    setError('')
+    try {
+      if (leetcodeUsername.trim()) await api.connectLeetCode(leetcodeUsername.trim())
+      const nextProfile = await api.updateOnboardingStep('github')
+      setProfile(nextProfile)
+      setStep('github')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'LeetCode username could not be saved.')
+    } finally {
       setPending(false)
     }
   }
@@ -274,19 +290,54 @@ export function OnboardingPage() {
       {(step === 'leetcode' || step === 'github') && (
         <section>
           <h1 className="page-heading">
-            {step === 'leetcode' ? 'LeetCode connection comes later.' : 'GitHub project defense comes later.'}
+            {step === 'leetcode' ? 'Connect an optional LeetCode username.' : 'GitHub project defense comes later.'}
           </h1>
           <p className="page-intro">
-            This integration is not implemented yet. No account data was imported or synced.
+            {step === 'leetcode'
+              ? 'Only public problem metadata can be synced. This does not verify username ownership. Never provide a password or session cookie; you can also skip and connect later.'
+              : 'No GitHub repository data was imported or indexed. You can continue without connecting.'}
           </p>
-          <button
-            className="primary-button mt-7"
-            disabled={pending}
-            onClick={() => void advance(step === 'leetcode' ? 'github' : 'preferences')}
-            type="button"
-          >
-            Continue without connecting
-          </button>
+          {step === 'leetcode' ? (
+            <>
+              <label className="form-label mt-6 block max-w-lg">
+                Public username
+                <input
+                  autoComplete="off"
+                  className="form-input mt-2"
+                  maxLength={64}
+                  onChange={(event) => setLeetcodeUsername(event.target.value)}
+                  value={leetcodeUsername}
+                />
+              </label>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  className="primary-button"
+                  disabled={pending || !leetcodeUsername.trim()}
+                  onClick={() => void saveLeetCodeAndContinue()}
+                  type="button"
+                >
+                  Save username and continue
+                </button>
+                <button
+                  className="secondary-button"
+                  disabled={pending}
+                  onClick={() => void advance('github')}
+                  type="button"
+                >
+                  Skip for now
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              className="primary-button mt-7"
+              disabled={pending}
+              onClick={() => void advance('preferences')}
+              type="button"
+            >
+              Continue without connecting
+            </button>
+          )}
         </section>
       )}
 

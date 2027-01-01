@@ -54,6 +54,7 @@ The 512 MB backend target is RSS < 400 MB with one Uvicorn worker. Hot-path quer
 | 2 | `76e248d` | Local Supabase CLI 3.8.0, PostgreSQL 17.12; `EXPLAIN (ANALYZE, BUFFERS)` on evidence, due-revision, and FTS queries | Evidence query used `skill_evidence_user_skill_time_idx` (0.093 ms); due-revision query used `revision_cards_user_due_idx` (0.039 ms); chunk query used `chunks_user_source_idx` (0.070 ms). All three tables had zero user rows in the clean DEMO seed; the FTS GIN index was not selected on the empty chunk table. These are local plan checks, not representative throughput or production measurements. | Reset and 16 pgTAP checks pass; query paths are indexed, real-data selectivity remains unverified |
 | 3 | `df3b53a` | Windows; Node 22.24.0; Vite 8.4.6 production build; generated asset sizes and Brotli compression measured with Node `zlib` | Public landing entry JS 223,021 B raw / 59,831 B Brotli; CSS 40,384 B raw / 7,013 B Brotli. Largest authenticated route entry 43,715 B raw / 13,669 B Brotli; largest page chunk 7,842 B raw / 2,377 B Brotli. The initial transfer is below the 220 KB Brotli JS, 45 KB CSS, and 800 KB total-transfer budgets. Browser flow is mocked; no Lighthouse, field, or external-provider measurement was run. | Bundle budgets pass; visual, motion, and WebGL gates remain Phase 4 |
 | 4 | `33ea5a6` | Windows; Vite 8.4.6 production build; Lighthouse 13.9.1 / Chrome for Testing 161.0.8219.4; Playwright 1.66.1 | Mobile Lighthouse median (3 runs): score 100, LCP 1,513 ms, CLS 0, TBT 0 ms, FCP 759 ms; 86,183 B initial transfer, with no Three.js chunks requested. Desktop Lighthouse: score 99, LCP 478 ms, CLS 0.004, TBT 106 ms, FCP 209 ms. Desktop WebGL: median 59.9 fps, p95 16.7 ms, 6 calls, 17,136 triangles. Mobile static fallback: 59.9 fps RAF, p95 16.7 ms; no WebGL/draw calls/triangles. See [phase4-lighthouse-lab.json](performance/phase4-lighthouse-lab.json) and screenshots in `docs/screenshots/`. | Landing performance/accessibility gate passes; no field or physical-device result is claimed |
+| 5 | Pending `feat: leetcode sync and daily challenge evidence` | Windows; Node 24.16.0; Vite 8.4.6 build; asset sizes measured with Node `zlib` Brotli; Playwright 1.66.1 | LeetCode route 10,839 B raw / 2,823 B Brotli; authenticated route shell 44,183 B raw / 13,803 B Brotli; CSS 44,986 B raw / 8,183 B Brotli. All stay within route/shell/CSS/chunk budgets. The landing bundle and Phase 4 Lighthouse data were not re-measured because the landing code was unchanged. Provider calls were fixture-tested only; no live LeetCode or field result is claimed. | Phase 5 bundle budgets pass; Phase 4 Lighthouse figures remain the latest landing lab run |
 
 ### Phase 4 bundle detail
 
@@ -63,6 +64,12 @@ The 512 MB backend target is RSS < 400 MB with one Uvicorn worker. Hot-path quer
 - The lazy 3D group is 638,587 B raw / 141,962 B Brotli across its three chunks. The largest individual chunk is Three core at 467,345 B raw / 94,369 B Brotli, below the 500 KB uncompressed per-chunk cap. All 3D chunks are absent from the mobile static-fallback network trace.
 - Lighthouse mobile emulation used 360x800, DPR 3, CPU slowdown 4x, 150 ms RTT, and 1,638.4 Kbps simulated throughput. This approximates the requested mobile lab profile; no physical Moto G Power was available.
 - The mobile frame trace is for the intentionally static coarse-pointer fallback, not a mobile WebGL scene. The desktop WebGL trace used a 1440x980 viewport. Scroll-interaction `PerformanceObserver` recorded zero tasks over 50 ms.
+
+### Phase 5 bundle detail
+
+- Node 24.16.0 / Vite 8.4.6 production output. LeetCode route: 10,839 B raw / 2,823 B Brotli. Authenticated route shell: 44,183 B raw / 13,803 B Brotli. Dashboard route: 5,704 B raw / 1,782 B Brotli.
+- CSS: 44,986 B raw / 8,183 B Brotli, within the 45 KB raw limit. The largest code chunk remains Three core at 467,345 B raw, below the 500 KB limit. The route and shell are below their 80 KB and 250 KB raw caps.
+- No Phase 5 Lighthouse rerun was performed: the landing implementation was unchanged. Existing Lighthouse results are Phase 4 local lab measurements only.
 
 ## Phase notes
 

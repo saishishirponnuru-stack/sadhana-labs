@@ -67,7 +67,7 @@ Demonstrated proficiency is a derived view over eligible `skill_evidence` events
 4. Synced accepted LeetCode submission
 5. Explicitly confirmed or imported LeetCode accepted submission, labeled self-reported and lower-weight
 
-Page views, self-claims, abandoned attempts, provider errors, and unjudged activity never create evidence. LeetCode content is metadata and link-out only; no passwords/cookies are accepted and no statements, editorials, or solutions are copied. Each event records its source and assessment provenance. Corrections are represented by a compensating or superseding event with an explicit link and reason; existing events are never edited through application behavior. User deletion/privacy requests still follow the documented retention and deletion policy.
+Page views, self-claims, abandoned attempts, provider errors, and unjudged activity never create evidence. LeetCode content is metadata and link-out only; no passwords/cookies are accepted and no statements, editorials, or solutions are copied. Public sync is an undocumented external GraphQL contract behind `LEETCODE_ENABLED` (default `false`); it reports data for a username but does not prove that the authenticated user owns that account. The interface states this limitation. Sync metadata is capped, timeout-bound, cached where appropriate, deduplicated by provider submission ID, and tagged with provenance; manual confirmation/import is lower-weight and explicitly self-reported. Each event records its source and assessment provenance. Corrections are represented by a compensating or superseding event with an explicit link and reason; existing events are never edited through application behavior. User deletion/privacy requests still follow the documented retention and deletion policy.
 
 ### 5.4 Evidence quality and provenance
 
@@ -184,7 +184,7 @@ All user-owned records are tenant scoped with RLS and API-level JWT-subject scop
 
 ## 14. API outline
 
-The API target is versioned under `/api/v1` and authenticated through verified Supabase Auth JWTs, except public health endpoints. Schemas are Pydantic contracts; pagination is keyset-based (default 20, max 100), and evidence-writing requests use idempotency keys. Phase 2 currently implements the skills catalog, claimed-vs-demonstrated read model, claimed-skill updates, evidence history, deterministic daily-plan read/regenerate/item state, and JWT/fixture identity dependencies. There is intentionally no general-purpose evidence write endpoint. The remaining resource groups are:
+The API is versioned under `/api/v1` and authenticated through verified Supabase Auth JWTs, except public health endpoints. Schemas are Pydantic contracts; pagination is keyset-based (default 20, max 100), and evidence-writing requests use idempotency keys. There is intentionally no general-purpose evidence write endpoint. The remaining resource groups are:
 
 - Health: `GET /health`, `GET /health/ready`.
 - Implemented routes: `GET /api/v1/skills`, `GET /api/v1/me/skills`, `PUT /api/v1/me/skills/claimed`, `GET /api/v1/me/skills/{id}/evidence`, `GET /api/v1/me/plan/today`, `POST /api/v1/me/plan/regenerate`, and `PATCH /api/v1/me/plan/items/{id}`.
@@ -192,6 +192,7 @@ The API target is versioned under `/api/v1` and authenticated through verified S
 - Skills and evidence: skill catalog, claimed skill update, derived skill view, and evidence history; no general-purpose evidence insertion endpoint.
 - Planning: today plan, deterministic regenerate, and item completion/skip tied to activity completion rules.
 - LeetCode: optional connect, sync, daily challenge, explicit confirmation/import, status, and disconnect.
+- Implemented LeetCode routes: `POST /api/v1/leetcode/connect`, `POST /api/v1/leetcode/sync` (202 job), `GET /api/v1/leetcode/sync/{job_id}`, `GET /api/v1/leetcode/status`, `GET /api/v1/leetcode/submissions`, `GET /api/v1/leetcode/daily`, `POST /api/v1/leetcode/daily/confirm`, `POST /api/v1/leetcode/import`, and `DELETE /api/v1/leetcode/disconnect`. The sync job is per-user rate-limited; public daily metadata is cached briefly for connected accounts. JSON imports require a list of metadata objects; CSV requires `submission_id,title_slug,title,difficulty,accepted_at,confirmed` headers. Every imported item must set `confirmed: true`; imports are limited to 100 rows per request.
 - Drills and revision: problem metadata, sandbox run vs judged submit, Socratic hints, due cards, and review.
 - GitHub/projects: read-only PAT connection, repository list/index/status, disconnect/purge, and grounded project-defense entry.
 - Mocks, companies, and agents: session/message/finish/report, company/JD/gap, bounded SSE agent run, and approval decision.

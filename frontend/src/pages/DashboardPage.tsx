@@ -1,25 +1,28 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
-import { api, type DailyPlan, type Profile, type UserSkill } from '../lib/api'
+import { api, type DailyPlan, type LeetCodeAccountStatus, type Profile, type UserSkill } from '../lib/api'
 
 export function DashboardPage() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [plan, setPlan] = useState<DailyPlan | null>(null)
   const [skills, setSkills] = useState<UserSkill[]>([])
+  const [leetcodeStatus, setLeetCodeStatus] = useState<LeetCodeAccountStatus | null>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const [nextProfile, nextPlan, nextSkills] = await Promise.all([
+      const [nextProfile, nextPlan, nextSkills, nextLeetCodeStatus] = await Promise.all([
         api.getProfile(),
         api.getTodayPlan(),
         api.getUserSkills(),
+        api.getLeetCodeStatus(),
       ])
       setProfile(nextProfile)
       setPlan(nextPlan)
       setSkills(nextSkills)
+      setLeetCodeStatus(nextLeetCodeStatus)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not load your practice data.')
     }
@@ -160,7 +163,14 @@ export function DashboardPage() {
       </div>
 
       <section className="mt-6 grid gap-6 sm:grid-cols-2" aria-label="Other practice signals">
-        <EmptyState title="Streaks">Not available yet. No activity history is being implied.</EmptyState>
+        <EmptyState title="LeetCode practice streak">
+          {leetcodeStatus
+            ? `${leetcodeStatus.streak} consecutive accepted-submission day${leetcodeStatus.streak === 1 ? '' : 's'} in ${leetcodeStatus.streak_timezone}; includes self-reported imports.`
+            : 'No LeetCode activity basis is available.'}
+          <Link className="mt-3 inline-block text-sm text-signal underline" to="/app/leetcode">
+            Manage LeetCode evidence
+          </Link>
+        </EmptyState>
         <EmptyState title="Approvals">No approval workflow is available in this phase.</EmptyState>
       </section>
     </main>

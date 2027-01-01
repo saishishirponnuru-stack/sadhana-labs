@@ -46,6 +46,7 @@ ON CONFLICT (user_id) DO NOTHING;
 INSERT INTO public.skills (slug, name, category, half_life_days)
 VALUES
     ('dsa-arrays-hashing', 'Arrays and Hashing', 'dsa', 60),
+    ('dsa-problem-solving', 'DSA Problem Solving', 'dsa', 60),
     ('dsa-two-pointers', 'Two Pointers', 'dsa', 60),
     ('dsa-trees', 'Trees', 'dsa', 60),
     ('dsa-graphs', 'Graphs', 'dsa', 60),

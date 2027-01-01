@@ -24,7 +24,7 @@ export function AppShell() {
           <Link className="font-display text-xl font-semibold text-cream" to="/app">
             Sadhana Labs
           </Link>
-          <nav aria-label="Main navigation" className="flex items-center gap-4">
+          <nav aria-label="Main navigation" className="flex flex-wrap items-center justify-end gap-3">
             <NavLink
               className={({ isActive }) =>
                 `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
@@ -33,6 +33,14 @@ export function AppShell() {
               to="/app"
             >
               Practice
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `text-sm ${isActive ? 'text-signal' : 'text-cream/70'}`
+              }
+              to="/app/leetcode"
+            >
+              LeetCode
             </NavLink>
             <NavLink
               className={({ isActive }) =>

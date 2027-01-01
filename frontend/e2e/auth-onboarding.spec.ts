@@ -85,6 +85,18 @@ async function mockAPI(page: Page) {
         items: [],
         notices: ['No due revision cards are available.'],
       }
+    } else if (path === '/api/v1/leetcode/status' && method === 'GET') {
+      response = {
+        connected: false,
+        username: null,
+        sync_status: 'disconnected',
+        last_synced_at: null,
+        streak: 0,
+        streak_timezone: 'Asia/Kolkata',
+        latest_job: null,
+        public_sync_enabled: false,
+        evidence_note: 'No LeetCode account data is connected.',
+      }
     } else {
       await route.fulfill({ status: 404, json: { message: `Unmocked route: ${method} ${path}` } })
       return
@@ -118,7 +130,7 @@ test('local DEMO onboarding resumes into a data-backed shell without conflating 
 
   await page.getByRole('checkbox', { name: 'Arrays and Hashing' }).check()
   await page.getByRole('button', { name: 'Save claims and continue' }).click()
-  await page.getByRole('button', { name: 'Continue without connecting' }).click()
+  await page.getByRole('button', { name: 'Skip for now' }).click()
   await page.getByRole('button', { name: 'Continue without connecting' }).click()
   await page.getByRole('button', { name: 'Save and finish setup' }).click()
 

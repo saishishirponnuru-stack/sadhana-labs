@@ -67,6 +67,61 @@ export interface DailyPlan {
   notices: string[]
 }
 
+export interface LeetCodeAccountStatus {
+  connected: boolean
+  username: string | null
+  sync_status: 'connected' | 'stale' | 'degraded' | 'disconnected'
+  last_synced_at: string | null
+  streak: number
+  streak_timezone: string
+  latest_job: LeetCodeSyncJob | null
+  public_sync_enabled: boolean
+  evidence_note: string
+}
+
+export interface LeetCodeSyncJob {
+  id: string
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled'
+  started_at: string | null
+  finished_at: string | null
+  error: string | null
+  stats: Record<string, number>
+}
+
+export interface LeetCodeSubmission {
+  submission_id: string
+  title_slug: string
+  title: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  accepted_at: string
+  origin: 'sync' | 'manual' | 'import'
+}
+
+export interface LeetCodeDailyChallenge {
+  challenge_date: string
+  title_slug: string
+  title: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  link: string
+}
+
+export interface LeetCodeDailyState {
+  state: 'ready' | 'disabled' | 'unavailable'
+  enabled: boolean
+  challenge: LeetCodeDailyChallenge | null
+  completed: boolean
+  completion_origin: string | null
+  message: string | null
+}
+
+export interface LeetCodeImportResult {
+  received: number
+  imported: number
+  duplicates: number
+  evidence_created: number
+  evidence_label: 'self-reported'
+}
+
 interface APIErrorBody {
   code?: string
   message?: string
@@ -149,4 +204,32 @@ export const api = {
   getTodayPlan: () => request<DailyPlan>('/api/v1/me/plan/today'),
   regenerateTodayPlan: () =>
     request<DailyPlan>('/api/v1/me/plan/regenerate', { method: 'POST' }),
+  getLeetCodeStatus: () => request<LeetCodeAccountStatus>('/api/v1/leetcode/status'),
+  connectLeetCode: (username: string) =>
+    request<LeetCodeAccountStatus>('/api/v1/leetcode/connect', {
+      method: 'POST',
+      ...jsonBody({ username }),
+    }),
+  syncLeetCode: () =>
+    request<LeetCodeSyncJob>('/api/v1/leetcode/sync', { method: 'POST' }),
+  getLeetCodeSyncJob: (jobId: string) =>
+    request<LeetCodeSyncJob>(`/api/v1/leetcode/sync/${jobId}`),
+  getLeetCodeDaily: () => request<LeetCodeDailyState>('/api/v1/leetcode/daily'),
+  confirmLeetCodeDaily: () =>
+    request<LeetCodeImportResult>('/api/v1/leetcode/daily/confirm', {
+      method: 'POST',
+      ...jsonBody({ confirmed: true }),
+    }),
+  importLeetCodeSubmissions: (format: 'csv' | 'json', content: string) =>
+    request<LeetCodeImportResult>('/api/v1/leetcode/import', {
+      method: 'POST',
+      ...jsonBody({ format, content }),
+    }),
+  listLeetCodeSubmissions: () =>
+    request<LeetCodeSubmission[]>('/api/v1/leetcode/submissions'),
+  disconnectLeetCode: () =>
+    request<{ disconnected: boolean; evidence_retained: boolean; message: string }>(
+      '/api/v1/leetcode/disconnect',
+      { method: 'DELETE' },
+    ),
 }

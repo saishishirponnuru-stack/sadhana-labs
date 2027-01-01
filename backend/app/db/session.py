@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Annotated
 from uuid import UUID
@@ -72,6 +73,19 @@ async def get_user_session(
 
 async def get_plain_session() -> AsyncIterator[AsyncSession]:
     """Provide an explicitly unscoped session for trusted internal jobs only."""
+    async for session in get_internal_session():
+        yield session
+
+
+async def get_internal_session() -> AsyncIterator[AsyncSession]:
+    """Provide privileged DB access to authenticated API handlers with verified owner IDs."""
+    async with internal_session() as session:
+        yield session
+
+
+@asynccontextmanager
+async def internal_session() -> AsyncIterator[AsyncSession]:
+    """Open a privileged server session; every user-owned query must bind its verified user ID."""
     database_url = get_settings().database_url
     if database_url is None:
         raise APIError(
