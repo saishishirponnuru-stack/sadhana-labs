@@ -28,5 +28,5 @@
 
 - Keep each phase independently runnable, tested, documented, and committed. Update `docs/BUILD_STATE.md` and `docs/PERFORMANCE.md` in every phase commit.
 - Follow `docs/MASTER_SPEC.md`; keep `docs/SPEC.md`, `docs/DESIGN.md`, and `docs/ROADMAP.md` consistent with implemented decisions.
-- Never amend the Phase 0 commit. Never force-push. Do not publish code or secrets from this workspace to an external service.
+- Never amend the Phase 0 commit. Never force-push. Pushing this repository to `origin` (`https://github.com/saishishirponnuru-stack/sadhana-labs.git`) is explicitly authorized by the owner (fetch first, fast-forward or empty remote only). Never publish secrets or credentials.
 - Do not claim an integration, measurement, account, or deployment is live unless verified.
