@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from app.api.account import router as account_router
 from app.api.agent import router as agent_router
 from app.api.companies import router as companies_router
 from app.api.drills import router as drills_router
@@ -103,6 +104,7 @@ async def request_context(
 
 
 app.include_router(health_router)
+app.include_router(account_router)
 app.include_router(agent_router)
 app.include_router(companies_router)
 app.include_router(profile_router)

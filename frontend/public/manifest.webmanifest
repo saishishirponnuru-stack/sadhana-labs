@@ -1,0 +1,16 @@
+{
+  "name": "Sadhana Labs",
+  "short_name": "Sadhana Labs",
+  "description": "Evidence-based placement preparation workbench.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#191c19",
+  "theme_color": "#b7f36b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

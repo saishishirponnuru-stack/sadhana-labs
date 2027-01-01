@@ -23,7 +23,7 @@
 - [x] Phase 8 — PlacementIntelligenceAgent (local gates pass; deterministic-first routing, SSE + heartbeat, HITL approvals, quota fallback)
 - [x] Phase 9 — Mocks and project defense (backend rubric/citations/injection/insufficient-evidence gates pass)
 - [x] Phase 10 — Companies, career, learning planner, notifications (SSRF guard, JD quote extraction, gap mapping, 21:00 IST default reminders)
-- [ ] Phase 11 — Analytics, export/delete, evaluations, hardening
+- [x] Phase 11 — Analytics, export/delete, evaluations, hardening (basis labels, safe export, typed DELETE, 30-case golden eval suite, PWA manifest)
 - [ ] Phase 12 — Performance, deployment, and acceptance
 
 ## Phase 1 exact file plan
