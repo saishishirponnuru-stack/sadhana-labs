@@ -14,6 +14,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.agent import router as agent_router
+from app.api.companies import router as companies_router
 from app.api.drills import router as drills_router
 from app.api.github import router as github_router
 from app.api.health import router as health_router
@@ -103,6 +104,7 @@ async def request_context(
 
 app.include_router(health_router)
 app.include_router(agent_router)
+app.include_router(companies_router)
 app.include_router(profile_router)
 app.include_router(skills_router)
 app.include_router(plans_router)
