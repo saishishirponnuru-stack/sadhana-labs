@@ -79,7 +79,7 @@ The installed Supabase CLI only accepts PostgreSQL 15 or 17 locally, so the loca
 
 ## Phase status
 
-**Phase 3 is complete locally.** It adds profile and target APIs, optional self-reported claims, local DEMO/provider auth routing, resumable onboarding, and a minimal data-backed shell. External Supabase providers are not configured. The full dashboard and cinematic 3D landing experience remain unbuilt pending the Phase 4 performance/accessibility gate. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
+**Phase 3 is complete locally** in `df3b53a`. It adds profile and target APIs, optional self-reported claims, local DEMO/provider auth routing, resumable onboarding, and a minimal data-backed shell. External Supabase providers are not configured. The full dashboard and cinematic 3D landing experience remain unbuilt pending the Phase 4 performance/accessibility gate. Check [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for phase evidence and blockers, and [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for measured results.
 
 **Not built yet:** full dashboard, landing 3D experience, provider-backed LeetCode/GitHub/LLM/sandbox integrations, deployed services, and production evaluations. The app does not invent activity, skills, streaks, approvals, targets, deadlines, or placement outcomes. No screenshots, testimonials, or deployment claims are included.
 
